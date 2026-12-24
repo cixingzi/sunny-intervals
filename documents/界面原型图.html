@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>晴间｜海岸自习室 · 界面原型图（浅色海岸系）</title>
+<style>
+:root{
+  --bg:#FAF9F6; --card:#FFFFFF; --ink:#22363A; --sub:#708589; --muted:#93A5A8;
+  --line:#D2DFE1; --line-soft:#E4ECEE; --accent:#2D6C7A; --accent-soft:#E8F2F4;
+  --accent-line:#9CC3CC; --sel:#E4F0F2; --chip:#F4F7F7; --warm:#F7F4ED;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font:13px/1.5 "Microsoft YaHei","PingFang SC",sans-serif;background:#EEF3F3;color:var(--ink);}
+button,input,textarea{font-family:inherit;color:inherit;}
+button{cursor:pointer;}
+.proto-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 24px;background:#E5EFF0;border-bottom:1px solid #C9DCDF;flex-wrap:wrap;}
+.proto-brand{display:flex;align-items:center;gap:10px;}
+.proto-brand .mark{width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;}
+.proto-brand strong{font-size:16px;color:#1B4752;letter-spacing:.5px;}
+.proto-brand span{font-size:12px;color:var(--sub);}
+.proto-tags{display:flex;gap:8px;flex-wrap:wrap;}
+.proto-tag{font-size:11px;color:#4A6B72;background:#F4F9F9;border:1px solid #D2E3E5;border-radius:999px;padding:4px 10px;}
+.proto-layout{max-width:1680px;margin:18px auto 36px;padding:0 20px;display:flex;gap:18px;align-items:flex-start;}
+.proto-nav{width:226px;flex:0 0 226px;position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 12px;box-shadow:0 4px 16px rgba(45,108,122,.06);}
+.proto-nav h2{margin:10px 6px 6px;font-size:11px;letter-spacing:.08em;color:var(--sub);}
+.proto-nav h2:first-child{margin-top:0;}
+.navbtn{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:1px solid transparent;background:var(--chip);border-radius:7px;padding:6px 9px;margin-bottom:4px;font-size:12.5px;color:var(--ink);}
+.navbtn:hover{background:var(--accent-soft);border-color:var(--accent-line);}
+.navbtn.active{background:var(--sel);border-color:var(--accent-line);color:#194E5B;font-weight:700;}
+.navbtn.dlg{border-style:dashed;border-color:#DCE6E7;background:#FBFCFC;}
+.navbtn .nid{font-size:10.5px;font-weight:700;color:var(--accent);min-width:22px;}
+.navbtn .nc{margin-left:auto;font-size:10.5px;color:var(--muted);}
+.proto-stage{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;}
+.stage-bar{width:100%;max-width:1280px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap;}
+.stage-title{display:flex;align-items:baseline;gap:8px;}
+.stage-title .sid{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:2px 7px;}
+.stage-title strong{font-size:15px;color:#194E5B;}
+.stage-title span{font-size:11.5px;color:var(--sub);}
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;}
+.vtab{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 10px;font-size:11.5px;color:var(--sub);}
+.vtab:hover{border-color:var(--accent-line);}
+.vtab.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+.canvas-wrap{position:relative;flex:0 0 auto;}
+.app{width:1280px;height:720px;background:var(--bg);border:1px solid #C3D4D7;border-radius:14px;padding:14px 16px;box-shadow:0 12px 34px rgba(34,54,58,.10);display:flex;flex-direction:column;transform-origin:top left;position:relative;overflow:hidden;}
+
+/* ===== 产品通用组件 ===== */
+.topbar{height:40px;flex:0 0 40px;background:var(--card);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 12px;gap:10px;}
+.brand{font-size:14px;font-weight:700;color:#1B4752;letter-spacing:.4px;}
+.clock{font-size:12px;color:var(--sub);border:1px solid var(--line-soft);border-radius:6px;padding:2px 9px;background:var(--chip);}
+.clock.pause{border-color:var(--accent-line);background:var(--accent-soft);color:var(--accent);}
+.scenes{margin-left:auto;display:flex;align-items:center;gap:5px;}
+.sc{font-size:11.5px;color:var(--sub);border:1px solid transparent;border-radius:6px;padding:3px 9px;background:transparent;}
+.sc.on{background:var(--sel);border-color:var(--accent-line);color:var(--accent);font-weight:700;}
+.topbtn{font-size:11.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 10px;}
+.topbtn:hover{background:var(--accent-soft);border-color:var(--accent-line);}
+.qbtn{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--chip);font-size:11px;color:var(--sub);display:grid;place-items:center;padding:0;}
+
+.main{flex:1;min-height:0;display:flex;gap:12px;margin-top:12px;}
+.panel{width:500px;flex:0 0 500px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;min-height:0;}
+.panel.wide{width:640px;flex-basis:640px;}
+.panel-hd{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-bottom:10px;flex-wrap:wrap;}
+.panel-hd h3{margin:0;font-size:15px;font-weight:700;color:#1B4752;display:flex;align-items:center;gap:6px;}
+.panel-hd h3::before{content:"";width:3px;height:15px;background:var(--accent);border-radius:2px;}
+.panel-hd .hd-actions{margin-left:auto;display:flex;align-items:center;gap:6px;}
+.panel-bd{flex:1;min-height:0;overflow:hidden;}
+.panel-ft{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--sub);padding-top:8px;border-top:1px solid var(--line-soft);margin-top:6px;}
+.bgbox{flex:1;min-width:0;border:1.5px dashed #B8CBCE;border-radius:8px;background:#F6F8F7;position:relative;display:grid;place-items:center;color:var(--sub);font-size:13px;}
+.bgbox .circle{position:absolute;right:18px;bottom:16px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.8);}
+
+.bottombar{height:66px;flex:0 0 66px;margin-top:12px;background:var(--chip);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 14px;gap:4px;}
+.navitem{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);border:1px solid transparent;border-radius:7px;padding:7px 12px;background:transparent;}
+.navitem:hover{background:var(--accent-soft);}
+.navitem.on{background:var(--card);border-color:var(--accent-line);box-shadow:0 2px 6px rgba(45,108,122,.07);color:#194E5B;font-weight:700;}
+.navitem .sq{width:13px;height:13px;border:1.2px solid #849C9F;border-radius:3px;display:inline-block;}
+.navitem.on .sq{border-color:var(--accent);}
+.music{margin-left:auto;width:200px;height:44px;background:var(--card);border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 14px;font-size:12.5px;color:var(--ink);}
+.play{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--chip);display:grid;place-items:center;font-size:11px;color:var(--accent);padding:0;}
+
+.btn{font-size:12px;padding:5px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);white-space:nowrap;}
+.btn:hover{background:var(--accent-soft);border-color:var(--accent-line);}
+.btn.pri{background:var(--sel);border-color:var(--accent-line);color:#194E5B;font-weight:700;}
+.btn.soft{background:var(--chip);color:var(--sub);}
+.btn.x{width:24px;height:24px;padding:0;display:grid;place-items:center;color:var(--sub);border-radius:6px;}
+.btn.sm{padding:3px 9px;font-size:11.5px;}
+.btn.mini{padding:2px 7px;font-size:11px;}
+.btn.row2{width:calc(50% - 5px);}
+.btn.full{width:100%;}
+.row{display:flex;align-items:center;gap:8px;}
+.gap{margin-left:auto;}
+.sub{font-size:11.5px;color:var(--sub);}
+.muted{color:var(--muted);}
+.hint{font-size:11.5px;color:var(--sub);text-align:center;margin:auto;padding:30px 10px;}
+.hint b{display:block;font-size:14px;color:var(--ink);font-weight:700;margin-bottom:4px;}
+.sep{height:1px;background:var(--line-soft);margin:8px 0;}
+.pager{display:flex;align-items:center;gap:4px;}
+.pager button{width:24px;height:22px;border:1px solid var(--line);border-radius:5px;background:var(--card);font-size:11px;color:var(--sub);padding:0;}
+.tag{font-size:10.5px;border:1px solid var(--line);background:var(--chip);border-radius:5px;padding:1px 7px;color:var(--sub);}
+.tag.on{border-color:var(--accent-line);background:var(--sel);color:var(--accent);font-weight:700;}
+.dot{width:13px;height:13px;border:1.3px solid #8FA5A8;border-radius:50%;display:inline-block;flex:0 0 auto;}
+.dot.done{background:var(--accent);border-color:var(--accent);}
+.dot.solid{background:#6E8A8F;border-color:#6E8A8F;width:7px;height:7px;}
+.li{display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line-soft);font-size:12px;}
+.li:last-child{border-bottom:none;}
+.li .t{font-weight:600;}
+.li .acts{margin-left:auto;display:flex;gap:5px;}
+.box{border:1px solid var(--line-soft);border-radius:7px;background:#FCFDFC;padding:10px;}
+.chipbox{background:var(--chip);border:1px solid var(--line-soft);border-radius:6px;padding:6px 9px;font-size:11.5px;color:var(--sub);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.progress{height:6px;border-radius:4px;background:var(--line-soft);overflow:hidden;width:90px;}
+.progress i{display:block;height:100%;background:var(--accent-line);}
+.ring{width:96px;height:96px;border-radius:50%;border:9px solid #E6EEEF;display:grid;place-items:center;text-align:center;margin:0 auto;}
+.ring b{font-size:18px;color:#1B4752;display:block;line-height:1.2;}
+.ring span{font-size:10.5px;color:var(--sub);}
+.ring.big{width:230px;height:230px;border-width:14px;border-color:#E4EEF0;margin:14px auto;}
+.ring.big b{font-size:42px;font-weight:600;}
+.ring.big span{font-size:12px;display:block;margin-top:4px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;}
+.cal-grid .wd{color:var(--sub);font-size:11px;padding-bottom:4px;}
+.cal-grid .d{height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px;position:relative;padding-bottom:6px;}
+.cal-grid .d.sel{border:1.4px solid var(--accent);background:var(--accent-soft);color:#194E5B;font-weight:700;}
+.cal-grid .dots{display:flex;gap:3px;position:absolute;bottom:3px;}
+.cal-grid .dots i{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.25;}
+.cal-grid .dots i.on{background:var(--accent);opacity:1;}
+.bars{display:flex;align-items:flex-end;justify-content:space-around;height:190px;padding:10px 6px 0;border-bottom:1px solid var(--line);}
+.bar{width:36px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;}
+.bar i{display:block;width:24px;background:var(--accent-line);border-radius:4px 4px 0 0;min-height:4px;}
+.bar b{font-size:10px;color:var(--sub);font-weight:400;}
+.bar span{font-size:11px;color:var(--sub);}
+
+/* ===== 弹窗 ===== */
+.overlay{position:absolute;inset:0;background:rgba(250,249,246,.97);display:grid;place-items:center;z-index:20;}
+.dlg{width:520px;background:var(--card);border:1px solid #C5D6D9;border-radius:10px;padding:18px 20px 14px;box-shadow:0 18px 46px rgba(34,54,58,.14);}
+.dlg.narrow{width:430px;}
+.dlg.wide{width:560px;}
+.dlg-hd{display:flex;align-items:flex-start;gap:8px;margin-bottom:14px;}
+.dlg-hd h3{margin:0;font-size:16px;color:#1B4752;display:flex;align-items:center;gap:7px;}
+.dlg-hd h3::before{content:"";width:3px;height:16px;background:var(--accent);border-radius:2px;}
+.dlg-hd .x{margin-left:auto;}
+.dlg-sub{font-size:11.5px;color:var(--sub);margin:2px 0 0 10px;}
+.field{margin-bottom:10px;}
+.field label{display:block;font-size:11.5px;color:var(--sub);margin-bottom:4px;}
+.inp{width:100%;border:1px solid #D3E0E2;border-radius:6px;background:#fff;padding:7px 9px;font-size:12.5px;outline:none;}
+.inp:focus{border-color:var(--accent-line);}
+textarea.inp{min-height:120px;resize:none;line-height:1.6;}
+.inp::placeholder{color:#A9BABD;}
+.dlg-ft{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line-soft);}
+.dlg-ft .btn{min-width:92px;text-align:center;}
+.dlg-ft .ft-hint{margin:0;font-size:10.5px;color:var(--muted);}
+.dlg-ft .acts{margin-left:auto;display:flex;gap:8px;}
+.dlg-msg{font-size:13px;color:var(--ink);padding:8px 2px 4px;}
+.stage-note{width:100%;max-width:1280px;margin:12px 0 0;color:var(--sub);font-size:11.5px;line-height:1.7;}
+@media (max-width:1000px){.proto-nav{width:186px;flex-basis:186px;}}
+</style>
+</head>
+<body>
+<header class="proto-header">
+  <div class="proto-brand"><div class="mark">晴</div><strong>晴间｜海岸自习室</strong><span>界面原型图 · 浅色海岸系</span></div>
+  <div class="proto-tags">
+    <span class="proto-tag">画布 1280 × 720</span>
+    <span class="proto-tag">14 页面 + 14 弹窗 · 38 张状态</span>
+    <span class="proto-tag">静态原型 · 仅页面/弹窗切换</span>
+    <span class="proto-tag">左侧导航为原型查看器，不属于产品界面</span>
+  </div>
+</header>
+<div class="proto-layout">
+  <aside class="proto-nav" id="nav"></aside>
+  <div class="proto-stage">
+    <div class="stage-bar">
+      <div class="stage-title"><span class="sid" id="sid"></span><strong id="sname"></strong><span id="skind"></span></div>
+      <div class="vtabs" id="vtabs"></div>
+    </div>
+    <div class="canvas-wrap" id="wrap"><div class="app" id="app"></div></div>
+    <p class="stage-note" id="note"></p>
+  </div>
+</div>
+<script>
+(function(){
+const IDX = [
+ ["P1","今日书桌","page",["默认 / 有待办","无待办"]],
+ ["P2","待办","page",["有待办","无待办"]],
+ ["P3","专注","page",["准备开始"]],
+ ["P4","时间明细","page",["有记录","无记录"]],
+ ["P5","事件选择","page",["有事件","无事件"]],
+ ["P6","日报","page",["有记录","无记录"]],
+ ["P7","随笔","page",["有随笔","无随笔"]],
+ ["P8","知识库","page",["有主题","无主题"]],
+ ["P9","知识库目录","page",["分类目录"]],
+ ["P10","设置与账本","page",["内置插画","自选背景"]],
+ ["P11","切换与管理账本","page",["账本列表"]],
+ ["P12","关联待办","page",["有待办","无待办"]],
+ ["P13","七日专注","page",["七日柱状"]],
+ ["P14","日历","page",["有日程","无数据"]],
+ ["D1","待办事项编辑窗口","dialog",["默认"]],
+ ["D2","日程事件编辑窗口","dialog",["默认"]],
+ ["D3","重置计时确认窗口","dialog",["默认"]],
+ ["D4","补录编辑时间标注窗口","dialog",["默认"]],
+ ["D5","随笔编辑窗口","dialog",["默认"]],
+ ["D6","主题编辑窗口","dialog",["默认"]],
+ ["D7","新建账本窗口","dialog",["默认"]],
+ ["D8","确认窗口（通用）","dialog",["确认文本占位"]],
+ ["D9","提示窗口（通用）","dialog",["提示文本占位"]],
+ ["D10","今日一句窗口","dialog",["默认"]],
+ ["D11","自定义专注时长窗口","dialog",["默认"]],
+ ["D12","跳转日期窗口","dialog",["默认"]],
+ ["D13","搜索知识库窗口","dialog",["默认"]],
+ ["D14","搜索随笔窗口","dialog",["默认"]]
+];
+const MAP = Object.fromEntries(IDX.map(x=>[x[0],{name:x[1],kind:x[2],vars:x[3]}]));
+let cur='P1', vi=0, origin='P1';
+
+/* ===== 公共外壳 ===== */
+function topBar(time,pause,scene){
+  const sc=['晴空','晚霞','听雨','星夜'].map(s=>`<button class="sc ${s===scene?'on':''}" data-noop>${s}</button>`).join('');
+  return `<div class="topbar"><span class="brand">晴间｜海岸自习室</span>`+
+    `<span class="clock ${pause?'pause':''}">${pause?'暂停 '+pause:time}</span>`+
+    `<div class="scenes">${sc}<button class="sc">静赏</button><button class="topbtn" data-go="P10">设置</button><button class="qbtn" data-go="D9">?</button></div></div>`;
+}
+function bottom(active){
+  const navs=[['P7','随笔'],['P3','专注'],['P14','日历'],['P8','知识库'],['P2','待办'],['P6','日报']];
+  return `<div class="bottombar">`+navs.map(([id,t])=>`<button class="navitem ${active===id?'on':''}" data-go="${id}"><i class="sq"></i>${t}</button>`).join('')+
+    `<div class="music"><span>音乐名</span><button class="play" data-noop>▶</button></div></div>`;
+}
+function bg(label){return `<div class="bgbox"><span>${label}</span><div class="circle"></div></div>`;}
+function shell(inner,opt){
+  return topBar(opt.time||'19:45',opt.pause||'',opt.scene||'晚霞')+
+    `<div class="main"><div class="panel ${opt.wide?'wide':''}">${inner}</div>${bg(opt.bg||'自选背景图')}</div>`+
+    bottom(opt.nav||'');
+}
+function hd(title,actions){return `<div class="panel-hd"><h3>${title}</h3><div class="hd-actions">${actions||''}</div></div>`;}
+function closeBtn(){return `<button class="btn x" data-go="P1" title="返回 P1">×</button>`;}
+function pager(n,total){return `<div class="pager"><span>${n} / ${total}</span><button data-noop>›</button></div>`;}
+function empty(title,sub){return `<div class="hint"><b>${title}</b>${sub||''}</div>`;}
+
+/* ===== P1–P7 ===== */
+function P1(v){
+  const todo = v===0
+    ? `<div class="li"><i class="dot"></i><span class="t">111</span><span class="sub gap">今天</span></div>
+       <div class="li"><i class="dot"></i><span class="t">222</span><span class="sub gap">今天</span></div>`
+    : `<button class="btn soft full" data-go="D1">+ 添加第一件待办</button>
+       <div class="sub" style="margin-top:14px;">今天没有到期的待办</div>`;
+  return shell(
+    hd('今日书桌',`<span class="sub gap">12 月 23 日 · 星期三</span>`)+
+    `<div style="font-size:34px;font-weight:600;line-height:1.2;">19:45</div>`+
+    `<div class="sub" style="margin-bottom:12px;">留一点时间，专注眼前的事</div>`+
+    `<div class="row" style="margin-bottom:14px;"><button class="btn pri" data-go="P3">继续专注</button><button class="btn" data-go="D11">24:59 &gt;</button></div>`+
+    `<div class="row" style="margin-bottom:8px;"><b>今日待办</b><button class="btn mini gap" data-go="P2">全部 &gt;</button></div>`+
+    todo+
+    `<div class="row" style="margin-top:auto;padding-top:10px;border-top:1px solid var(--line-soft);"><span class="sub">今日投入 2 分钟</span><button class="btn mini gap" data-go="P6">看日报 &gt;</button></div>`,
+    {time:'19:45',pause:v===1?'24:59':'',bg:'自选背景图',nav:''}
+  );
+}
+function P2(v){
+  const rows = v===0 ? [
+    ['111','未分类 · 今天','中'],['222','学习 · 今天','中'],['333','工作 · 今天','高'],['444','生活 · 逾期','低']
+  ] : [];
+  const list = v===0
+    ? rows.map((r,i)=>`<div class="li"><i class="dot ${i===0?'done':''}"></i><span class="t">${r[0]}</span><span class="sub">${r[1]}</span><span class="tag">${r[2]}</span>
+        <span class="acts"><button class="btn mini" data-go="P3">专注</button><button class="btn mini">打卡</button><button class="btn mini" data-go="D8">删除</button></span></div>`).join('')
+    : empty('无待办','点击右上角的「+ 新待办」');
+  return shell(
+    hd('待办',`<button class="btn" data-go="D1">+ 新待办</button>${closeBtn()}`)+
+    `<div class="row"><span class="sub">到期进度 ${v===0?'1 / 4':'0 / 0'}</span><div class="progress"><i style="width:${v===0?'25':'0'}%"></i></div></div>`+
+    `<div class="row" style="margin:8px 0 12px;"><span class="tag on">全部 ${v===0?'5':'0'}</span><span class="tag">今天 ${v===0?'4':'0'}</span><span class="tag">已完成 ${v===0?'1':'0'}</span><span class="tag">未完成 · 高优先</span></div>`+
+    list,
+    {time:'16:28',bg:'自选背景图',nav:'P2'}
+  );
+}
+function P3(){
+  return shell(
+    hd('专注',`<span class="sub gap">今日 25 分钟 / 1 轮</span>${closeBtn()}`)+
+    `<div class="row" style="margin-bottom:10px;flex-wrap:wrap;"><span class="tag">25 分钟</span><span class="tag">45 分钟</span><span class="tag">5 分钟</span><span class="tag">15 分钟</span><button class="btn sm" data-go="D11">自定义</button></div>`+
+    `<div class="ring big"><div><b>25:00</b><span>准备开始</span></div></div>`+
+    `<div class="sub" style="text-align:center;margin-bottom:12px;">空格键 · 开始 / 暂停</div>`+
+    `<div class="row" style="margin-bottom:14px;"><button class="btn pri row2" data-noop>开始专注</button><button class="btn row2" data-go="D3">重置</button></div>`+
+    `<div class="box"><div class="row"><b>这次专注</b><button class="btn mini gap" data-go="P12">自由专注 / 关联待办 &gt;</button></div>`+
+    `<div class="li"><span class="t">111</span><span class="sub">25 分钟</span></div>`+
+    `<div class="li"><span class="t">222</span><span class="sub">30 分钟</span></div></div>`,
+    {time:'20:02',bg:'自选背景图',nav:'P3'}
+  );
+}
+function P4(v){
+  const has = v===0;
+  const list = has
+    ? [['画树','专注 · 25 分钟'],['练习','专注 · 30 分钟']].map(r=>
+        `<div class="li"><span class="dot solid"></span><span class="t">${r[0]}</span><span class="sub">${r[1]}</span>
+        <span class="acts"><button class="btn mini" data-go="D4">编辑</button><button class="btn mini" data-go="D8">删除</button></span></div>`).join('')
+    : `<div class="sub" style="padding:18px 2px;">暂无记录，可以从补录开始。</div>`;
+  return shell(
+    hd(`时间明细 <span class="sub" style="font-weight:400;">&lt; 2026.12.24 &gt;</span>`,
+      `<button class="btn" data-go="P5">+ 补录</button><button class="btn" data-go="P6">返回</button>${closeBtn()}`)+
+    `<div class="grid2" style="margin-bottom:12px;"><div class="box"><div class="sub" style="font-weight:700;color:var(--ink);margin-bottom:6px;">时间分布</div>
+       <div class="ring"><div><b>${has?'55 分':'0 分'}</b><span>总投入</span></div></div></div>`+
+    `<div class="box"><div class="sub" style="font-weight:700;color:var(--ink);margin-bottom:6px;">分类明细</div>`+
+      [['未分类',has?'10 分':'0 分',has?'18.2%':'0.0%'],['学习',has?'25 分':'0 分',has?'45.5%':'0.0%'],['工作',has?'20 分':'0 分',has?'36.4%':'0.0%'],['生活','0 分','0.0%']]
+        .map(r=>`<div class="row" style="margin-bottom:4px;font-size:11.5px;"><span class="dot solid"></span><span>${r[0]}</span><span class="gap">${r[1]}</span><span class="muted">${r[2]}</span></div>`).join('')+
+    `</div></div>`+
+    `<div style="font-weight:700;margin-bottom:6px;">时间明细</div>`+list+
+    `<div class="panel-ft"><span>共 ${has?'2':'0'} 条</span>${pager(has?'1':'0',has?'1':'0')}</div>`,
+    {time:'17:24',bg:'自选背景图',nav:'P6'}
+  );
+}
+function P5(v){
+  const has = v===0;
+  const list = has ? [['画树','学习'],['练习','学习'],['换水','生活'],['还书','生活']]
+      .map(r=>`<div class="li"><i class="dot solid"></i><span class="t">${r[0]}</span><span class="tag">${r[1]}</span><span class="gap sub">›</span></div>`).join('')
+    : empty('没有匹配的事件','调整筛选，或使用自由标注');
+  return shell(
+    hd('选择事件',`<button class="btn" data-go="D4">自由标注</button><button class="btn" data-go="P4">返回</button>${closeBtn()}`)+
+    `<div class="row" style="margin-bottom:6px;flex-wrap:wrap;"><span class="tag on">全部分类</span><span class="tag">未分类</span><span class="tag">学习</span><span class="tag">工作</span><span class="tag">生活</span></div>`+
+    `<div class="row" style="margin-bottom:12px;"><span class="tag on">全部优先级</span><span class="tag">低</span><span class="tag">中</span><span class="tag">高</span></div>`+
+    list+
+    `<div class="panel-ft"><span>共 ${has?'4':'0'} 条</span>${pager(has?'1':'0',has?'1':'0')}</div>`,
+    {time:'09:15',bg:'自选背景图',nav:'P6'}
+  );
+}
+function P6(v){
+  const has=v===0;
+  return shell(
+    hd('日报',`<button class="btn sm" data-noop>&lt;</button><span class="sub" style="font-weight:400;">2026.12.${has?'23':'24'}</span><button class="btn sm" data-noop>&gt;</button><button class="btn sm" data-noop>今天</button><button class="btn sm" data-go="D9">保存</button><button class="btn sm" data-go="D9">导出</button>${closeBtn()}`)+
+    `<div class="grid2" style="height:100%;"><div class="box" style="display:flex;flex-direction:column;">`+
+      `<div style="font-weight:700;margin-bottom:8px;">时间分布</div>`+
+      `<div class="row" style="gap:14px;"><div class="ring" style="width:78px;height:78px;border-width:7px;"><div><b>${has?'55 分':'0 分'}</b><span>总投入</span></div></div>`+
+      `<div style="font-size:11.5px;line-height:1.9;">`+[['未分类',has?'10 分':'0 分'],['学习',has?'25 分':'0 分'],['工作',has?'20 分':'0 分'],['生活','0 分']].map(r=>`<div><span class="dot solid"></span> ${r[0]} ${r[1]}</div>`).join('')+`</div></div>`+
+      `<div class="row" style="margin-top:10px;"><button class="btn sm" data-go="P4">时间明细 &gt;</button><button class="btn sm" data-go="P13">七日专注</button></div>`+
+      `<div style="font-weight:700;margin-top:14px;">当日足迹</div>`+
+      `<div class="sub" style="margin-top:6px;">${has?'主题 / 专注':'这一天还没有记录'}</div>`+
+      `<div class="sub" style="margin-top:auto;">共 ${has?'3':'0'} 条</div></div>`+
+    `<div class="box" style="display:flex;flex-direction:column;">`+
+      `<div style="font-weight:700;margin-bottom:8px;">今日回顾</div>`+
+      `<div class="grid2" style="margin-bottom:10px;">`+[has?'2':'0',has?'1':'0',has?'1':'0',has?'1':'0'].map((n,i)=>`<div class="chipbox">${n} ${['完成待办','专注轮数','新增随笔','日程'][i]}</div>`).join('')+`</div>`+
+      `<div class="row"><b>今天的心情</b><span class="sub gap">连续 ${has?'2':'0'} 天</span></div>`+
+      `<div class="grid2" style="margin:8px 0 12px;">`+['平静','明亮','有点累','暖洋洋'].map(s=>`<button class="btn sm" data-noop>${s}</button>`).join('')+`</div>`+
+      `<div class="row"><b>今日一句</b><button class="btn sm gap" data-go="D10">写一句</button></div>`+
+      `<div class="sub" style="margin-top:6px;">写下一句今天想记住的话。</div>`+
+    `</div></div>`,
+    {time:'09:40',bg:'自选背景图',nav:'P6',wide:true}
+  );
+}
+function P7(v){
+  const has=v===0;
+  return shell(
+    hd('随笔',`<span class="sub" style="font-weight:400;">0 篇 · 当日随笔</span><button class="btn" data-go="D14">搜索随笔</button><button class="btn pri" data-go="D5">+ 随笔</button>${closeBtn()}`)+
+    `<div class="row" style="margin-bottom:10px;"><span class="tag on">全部随笔</span><span class="tag">12 / 23</span></div>`+
+    `<div style="display:flex;gap:10px;height:calc(100% - 36px);">`+
+      `<div style="width:136px;display:flex;flex-direction:column;">`+
+        (has?`<div class="li" style="background:var(--sel);border-radius:6px;"><span class="t">123456789</span></div>
+             <div class="li"><span class="t">123456</span></div>`:``)+
+        `<div class="sub" style="margin-top:auto;">0 / 0</div></div>`+
+      `<div class="box" style="flex:1;display:grid;place-items:center;">`+
+        (has?`<div style="width:100%;"><div class="row"><span class="sub">12/23</span><span class="tag">置顶</span></div>
+              <div style="font-weight:700;margin:8px 0;">标题 123456789</div>
+              <div class="sub">无标签</div><div class="sep"></div><div>123456789</div>
+              <div class="row" style="margin-top:24px;"><button class="btn sm" data-go="D5">编辑全文</button><button class="btn sm" data-go="P8">收进知识库</button><button class="btn sm" data-go="D8">删除</button></div></div>`
+            :empty('无随笔','点击右上角的「+ 随笔」'))+
+      `</div></div>`,
+    {time:'10:26',bg:'自选背景图',nav:'P7'}
+  );
+}
+/* ===== P8–P14 ===== */
+function P8(v){
+  const has=v===0;
+  const body = has
+    ? `<div class="sub" style="margin-bottom:10px;">全部分类 · 3 个主题</div>`+
+      `<div style="display:flex;gap:10px;height:calc(100% - 36px);">`+
+      `<div class="box" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">`+
+        `<div style="display:flex;gap:26px;align-items:center;"><span class="tag on">2</span><span class="tag">1</span><span class="tag">3</span></div>`+
+        `<div class="sub">点选主题查看关系</div><button class="btn sm" data-noop>连接主题</button></div>`+
+      `<div class="box" style="width:190px;display:flex;flex-direction:column;">`+
+        `<div class="row"><span class="sub">输入 &gt;</span><span class="sub gap">1 条连接</span></div>`+
+        `<div style="font-weight:700;margin:10px 0 4px;">标题 3</div><div class="sub">未分类</div>`+
+        `<div class="row" style="margin-top:auto;"><button class="btn sm" data-go="D6">编辑详情</button><button class="btn sm" data-go="D8">删除</button></div>`+
+      `</div></div>`
+    : empty('无主题','新建主题，或从随笔收进知识库');
+  return shell(
+    hd('知识库',`<button class="btn sm" data-noop>主题列表</button><button class="btn sm" data-go="P9">目录</button><button class="btn sm" data-go="D13">搜索</button><button class="btn pri" data-go="D6">+ 主题</button>${closeBtn()}`)+body,
+    {time:'11:03',bg:'自选背景图',nav:'P8'}
+  );
+}
+function P9(){
+  return shell(
+    hd('分类目录',`<button class="btn" data-go="P8">返回</button>${closeBtn()}`)+
+    `<div class="li"><span class="t">全部分类</span><span class="sub gap">3</span></div>`+
+    `<div class="li"><span class="t">未分类</span><span class="sub gap">1</span></div>`+
+    `<div class="panel-ft"><span>共 2 条</span>${pager('1','1')}</div>`,
+    {time:'11:03',bg:'自选背景图',nav:'P8'}
+  );
+}
+function P10(v){
+  return shell(
+    hd('书桌设置',closeBtn())+
+    `<div class="sub" style="margin-bottom:10px;">当前场景 / 晚霞 · ${v===0?'内置插画':'自选图片'}</div>`+
+    `<div class="row" style="margin-bottom:8px;"><button class="btn" style="width:172px;" data-go="P10:1">更换背景</button>${v===0?'<span class="sub">推荐 16:9 · PNG / JPG / BMP</span>':'<button class="btn" style="width:172px;" data-go="P10:0">恢复原图</button>'}</div>`+
+    `<button class="btn full" style="margin-bottom:14px;" data-noop>专注时自动切换场景 · 已开启</button>`+
+    `<div style="font-weight:700;margin-bottom:8px;">本地账本 · 2</div>`+
+    `<div class="row" style="margin-bottom:8px;"><button class="btn" style="width:172px;" data-go="P11">切换与管理账本</button><span class="sub">3 条记录 · 仅保存在本机</span></div>`+
+    `<div class="row" style="margin-bottom:14px;"><button class="btn" style="width:172px;" data-go="D8">创建备份</button><button class="btn" style="width:172px;" data-go="D8">从备份恢复</button></div>`+
+    `<div class="sub" style="margin-top:auto;">各账本独立备份，背景资源单独保存。</div>`,
+    {time:'20:14',bg:'自选背景图',nav:''}
+  );
+}
+function P11(){
+  return shell(
+    hd('本地账本',`<button class="btn" data-go="D7">+ 新账本</button><button class="btn" data-go="P10">返回</button>${closeBtn()}`)+
+    `<div class="sub" style="margin-bottom:12px;">本地账本各自保存记录，当前不跨设备同步。</div>`+
+    `<div class="li"><span class="t">本地访客</span><span class="tag on gap">使用中</span></div>`+
+    `<div class="li"><span class="t">2</span><button class="btn mini gap" data-go="P1">切换 &gt;</button></div>`+
+    `<div class="panel-ft"><span>共 2 条</span>${pager('1','1')}</div>`,
+    {time:'20:14',bg:'自选背景图',nav:''}
+  );
+}
+function P12(v){
+  const has=v===0;
+  return shell(
+    hd('关联待办',`<button class="btn" data-go="P3">返回</button>${closeBtn()}`)+
+    `<button class="btn soft" style="margin-bottom:12px;" data-go="P3">自由专注 · 取消关联</button>`+
+    (has?`<div class="li"><span class="t">111</span><span class="sub gap">今天</span><button class="btn mini" data-go="P3">›</button></div>
+          <div class="li"><span class="t">222</span><span class="sub gap">今天</span><button class="btn mini" data-go="P3">›</button></div>`
+        :empty('没有未完成的待办','也可以从自由专注开始'))+
+    `<div class="panel-ft"><span>点选一项，回到定时开始专注</span><span>${has?'1 / 1':'0 / 0'}</span></div>`,
+    {time:'09:33',bg:'自选背景图',nav:''}
+  );
+}
+function P13(){
+  const days=['12/17','12/18','12/19','12/20','12/21','12/22','12/23'];
+  const mins=[0,0,0,0,0,0,1];
+  return shell(
+    hd('七日专注',`<button class="btn" data-go="P6">返回</button>${closeBtn()}`)+
+    `<div class="row" style="margin-bottom:4px;"><b>七日合计 1 分钟</b><span class="sub gap">点日期查看当天日报</span></div>`+
+    `<div class="bars">`+days.map((d,i)=>`<div class="bar"><b>${mins[i]||''}</b><i style="height:${mins[i]?Math.max(6,mins[i]*14):4}px"></i><span>${d}</span></div>`).join('')+`</div>`,
+    {time:'08:20',pause:'08:20',bg:'自选背景图',nav:'P6'}
+  );
+}
+function P14(v){
+  const has=v===0;
+  const days=[null,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31];
+  const cells=days.map((d,i)=>{
+    if(!d) return `<div class="d"></div>`;
+    return `<div class="d ${d===23?'sel':''}">${d}${d===23&&has?`<div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i></div>`:''}</div>`;
+  }).join('');
+  const right = has
+    ? `<div class="li"><span class="dot solid"></span><span class="t">未分类 123</span><button class="btn mini gap" data-noop>×</button></div>
+       <div class="li"><i class="dot"></i><span class="t">123456789</span></div>
+       <div class="li"><i class="dot"></i><span class="t">123456</span></div>
+       <div class="li"><span class="dot solid"></span><span class="t">随笔 123</span></div>`
+    : empty('这一天还空着','添加日程，或记一件待办');
+  return shell(
+    hd('日历',`<button class="btn" data-go="D12">跳转日期</button><button class="btn" data-noop>今天</button><button class="btn" data-go="D2">+ 日程</button>${closeBtn()}`)+
+    `<div style="display:flex;gap:12px;height:100%;">`+
+      `<div class="box" style="width:260px;display:flex;flex-direction:column;">`+
+        `<div class="row" style="margin-bottom:8px;"><button class="btn mini" data-noop>‹</button><b class="gap">2026 年 12 月</b><button class="btn mini" data-noop>›</button></div>`+
+        `<div class="cal-grid">`+['一','二','三','四','五','六','日'].map(w=>`<div class="wd">${w}</div>`).join('')+cells+`</div>`+
+        `<div class="row" style="margin-top:auto;font-size:10.5px;color:var(--sub);"><span><i class="dot solid"></i> 日程</span><span><i class="dot solid"></i> 待办</span><span><i class="dot solid"></i> 随笔</span></div>`+
+      `</div>`+
+      `<div style="flex:1;display:flex;flex-direction:column;">`+
+        `<div class="row" style="margin-bottom:8px;"><b>12 月 23 日</b><button class="btn sm gap" data-go="P6">日报 ›</button></div>`+
+        `<div class="box" style="flex:1;display:flex;flex-direction:column;">${right}</div>`+
+        `<div class="row" style="margin-top:8px;"><button class="btn sm" data-go="D1">+ 待办</button><button class="btn sm" data-go="P7">当天随笔</button><span class="sub gap">${has?'1 / 2':'0 / 0'}</span>`+
+        (has?`<div class="pager"><button data-noop>›</button></div>`:``)+`</div>`+
+      `</div></div>`,
+    {time:'09:48',bg:'自选背景图',nav:'P14',wide:true}
+  );
+}
+
+/* ===== 弹窗 D1–D14 ===== */
+function dlg(title,sub,body,hint,acts,size){
+  return `<div class="overlay"><div class="dlg ${size||''}">`+
+    `<div class="dlg-hd"><div><h3>${title}</h3>${sub?`<div class="dlg-sub">${sub}</div>`:''}</div>`+
+    `<button class="btn x" data-close title="关闭">×</button></div>`+
+    body+
+    `<div class="dlg-ft"><span class="ft-hint">${hint||''}</span><div class="acts">${acts||''}</div></div>`+
+    `</div></div>`;
+}
+const fld=(label,val,ph)=>`<div class="field"><label>${label}</label><div class="inp">${val||''}</div></div>`;
+const btnCancel=`<button class="btn" data-close>取消</button>`;
+const btnSave=`<button class="btn pri" data-close>保存</button>`;
+const btnOk=`<button class="btn pri" data-close>确定</button>`;
+
+function D1(){return dlg('待办事项','设置日期、分类、优先级与提醒',
+  fld('事件名称','','')+fld('日期 · 年-月-日','2026-12-23')+fld('事件分类','未分类')+fld('优先级','中')+
+  fld('重要事件截止时间 · 留空关闭','')+fld('打卡方式','不打卡'),
+  'Enter 保存 · Esc 取消',btnCancel+btnSave);}
+function D2(){return dlg('日程事件','设置日期、分类、优先级与提醒',
+  fld('事件名称','','')+fld('日期 · 年-月-日','2026-12-23')+fld('事件分类','工作')+fld('优先级','高')+
+  fld('重要事件截止时间 · 留空关闭','')+fld('打卡方式','每日打卡'),
+  'Enter 保存 · Esc 取消',btnCancel+btnSave);}
+function D3(){return dlg('晴间 · 确认','',
+  `<div class="dlg-msg">重置后，这一轮将不计入专注分钟。继续吗？</div>`,'',
+  `<button class="btn" data-close>否(N)</button><button class="btn pri" data-close>是(Y)</button>`,'narrow');}
+function D4(){return dlg('时间标注','记录实际时间，可关联已有事件',
+  fld('事件名称','','')+fld('日期 · 年-月-日','2026-12-24')+
+  `<div class="grid2">`+fld('开始时间 · HH:MM','09:00')+fld('结束时间 · HH:MM','09:30')+`</div>`+
+  `<div class="sub" style="margin:-4px 0 10px;">跨日请分两条</div>`+
+  fld('事件分类','学习')+fld('重要事件截止时间 · 留空关闭','')+fld('备注 · 可留空',''),
+  'Enter 保存 · Esc 取消',btnCancel+btnSave);}
+function D5(){return dlg('随笔记','标题、标签与正文',
+  fld('标题','','')+fld('标签 · 用空格分隔，可空','')+
+  `<div class="field"><label>正文</label><textarea class="inp" placeholder=""></textarea></div>`,
+  'Ctrl + Enter 保存 · Esc 取消',btnCancel+btnSave);}
+function D6(){return dlg('知识主题','主题名称、目录与说明',
+  fld('标题','','')+fld('目录 · 例如 学习 / 数据结构','')+
+  `<div class="field"><label>说明</label><textarea class="inp"></textarea></div>`,
+  'Ctrl + Enter 保存 · Esc 取消',btnCancel+btnSave);}
+function D7(){return dlg('新账本名称','',fld('','',''),
+  'Enter 确定 · Esc 取消',btnCancel+btnOk,'narrow');}
+function D8(){return dlg('晴间 · 确认','',
+  `<div class="dlg-msg">确认文本占位</div>`,'',
+  `<button class="btn" data-close>否(N)</button><button class="btn pri" data-close>是(Y)</button>`,'narrow');}
+function D9(){return dlg('晴间 · 海岸自习室','',
+  `<div class="dlg-msg">提示文本占位</div>`,'',btnOk,'narrow');}
+function D10(){return dlg('今日一句','留下一句今天想记住的话',
+  `<div class="field"><label>内容</label><textarea class="inp"></textarea></div>`,
+  'Ctrl + Enter 保存 · Esc 取消',btnCancel+btnSave);}
+function D11(){return dlg('自定义专注时长','设置这一轮的时长，可选 1 至 180 分钟',
+  fld('分钟','',''),'Enter 确定 · Esc 取消',btnCancel+btnOk,'narrow');}
+function D12(){return dlg('跳转日期','输入年、月、日，共八位数字',
+  fld('日期','',''),'Enter 确定 · Esc 取消',btnCancel+btnOk,'narrow');}
+function D13(){return dlg('搜索知识库','搜索标题、说明或目录',
+  fld('关键词','',''),'Enter 搜索 · Esc 取消',btnCancel+`<button class="btn pri" data-close>搜索</button>`,'narrow');}
+function D14(){return dlg('搜索随笔','搜索标题、正文或标签',
+  fld('关键词','',''),'Enter 搜索 · Esc 取消',btnCancel+`<button class="btn pri" data-close>搜索</button>`,'narrow');}
+
+/* ===== 控制器 ===== */
+const RENDER={P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11,P12,P13,P14,D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13,D14};
+const app=document.getElementById('app'), wrap=document.getElementById('wrap');
+function fit(){
+  const stage=document.querySelector('.proto-stage');
+  const avail=Math.min(1280,Math.max(320,stage.clientWidth));
+  const s=Math.min(1,avail/1280);
+  app.style.transform='scale('+s+')';
+  wrap.style.width=(1280*s)+'px'; wrap.style.height=(720*s)+'px';
+}
+function renderNav(){
+  const nav=document.getElementById('nav'); nav.innerHTML='';
+  for(const [title,cond] of [['页面 P1–P14',x=>x[2]==='page'],['弹窗 D1–D14',x=>x[2]==='dialog']]){
+    const h=document.createElement('h2'); h.textContent=title; nav.appendChild(h);
+    IDX.filter(cond).forEach(x=>{
+      const b=document.createElement('button');
+      b.className='navbtn '+(x[2]==='dialog'?'dlg':'')+(x[0]===cur?' active':'');
+      b.innerHTML='<span class="nid">'+x[0]+'</span><span>'+x[1]+'</span><span class="nc">'+x[3].length+'</span>';
+      b.onclick=()=>show(x[0],0); nav.appendChild(b);
+    });
+  }
+}
+function show(id,v,from){
+  if(!MAP[id]) return;
+  if(MAP[id].kind==='dialog'){
+    if(from && MAP[from]) origin=from;
+    app.innerHTML=RENDER[id](0);
+  }else{
+    origin=id;
+    v=Math.min(v||0,MAP[id].vars.length-1);
+    app.innerHTML=RENDER[id](v);
+  }
+  cur=id; vi=MAP[id].kind==='dialog'?0:(v||0);
+  document.getElementById('sid').textContent=id;
+  document.getElementById('sname').textContent=MAP[id].name;
+  document.getElementById('skind').textContent=MAP[id].kind==='page'?'页面 · 实线节点':'弹窗 / 临时状态 · 虚线节点';
+  const vt=document.getElementById('vtabs'); vt.innerHTML='';
+  if(MAP[id].vars.length>1){
+    MAP[id].vars.forEach((label,i)=>{
+      const b=document.createElement('button');
+      b.className='vtab'+(i===vi?' active':''); b.textContent=label;
+      b.onclick=()=>show(id,i); vt.appendChild(b);
+    });
+  }
+  document.getElementById('note').textContent=MAP[id].kind==='dialog'
+    ? '弹窗为覆盖在当前页面之上的临时界面；点「保存 / 确定 / 取消 / ×」或按 Esc 返回来源页（当前来源：'+origin+'）。'
+    : '点击原型内的按钮即可跳转到对应页面或弹窗；顶部状态标签可切换该页的状态变体。所有交互仅切换静态界面，不模拟业务过程。';
+  renderNav(); fit();
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');
+  if(g){const [t,vv]=g.dataset.go.split(':');show(t,vv?Number(vv):0,cur);return;}
+  if(e.target.closest('[data-close]')){show(origin,0);return;}
+  e.preventDefault();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MAP[cur].kind==='dialog')show(origin,0);});
+window.addEventListener('resize',fit);
+const h=location.hash.replace('#','');
+show(MAP[h]?h:'P1',0);
+})();
+</script>
+</body>
+</html>
