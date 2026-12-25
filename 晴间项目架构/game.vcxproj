@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="App.cpp" />
+    <ClCompile Include="comps\button\GameButton.cpp" />
+    <ClCompile Include="comps\panel\PageScaffold.cpp" />
+    <ClCompile Include="comps\theme\GameTheme.cpp" />
+    <ClCompile Include="controller\GameCore.cpp" />
+    <ClCompile Include="global\GameRunTimeData.cpp" />
+    <ClCompile Include="global\AppDraft.cpp" />
+    <ClCompile Include="controller\flow\LocalGameFlowController.cpp" />
+    <ClCompile Include="utils\SelfTest.cpp" />
+    <ClCompile Include="utils\Clock.cpp" />
+    <ClCompile Include="utils\Music.cpp" />
+    <ClCompile Include="views\AbstractGameView.cpp" />
+    <ClCompile Include="views\AppPage.cpp" />
+    <ClCompile Include="views\PageRouter.cpp" />
+    <ClCompile Include="views\pages\GamePage.cpp" />
+    <ClCompile Include="views\pages\ResultPage.cpp" />
+    <ClCompile Include="views\pages\HomePage.cpp" />
+    <ClCompile Include="controller\domain\GameRules.cpp" />
+    <ClCompile Include="controller\flow\TodoFlow.cpp" />
+    <ClCompile Include="controller\flow\FocusFlow.cpp" />
+    <ClCompile Include="controller\flow\TimeFlow.cpp" />
+    <ClCompile Include="controller\flow\ReportFlow.cpp" />
+    <ClCompile Include="controller\flow\NoteFlow.cpp" />
+    <ClCompile Include="controller\flow\KnowledgeFlow.cpp" />
+    <ClCompile Include="controller\flow\LedgerFlow.cpp" />
+    <ClCompile Include="utils\AppStore.cpp" />
+    <ClCompile Include="views\pages\TodoPage.cpp" />
+    <ClCompile Include="views\pages\CalendarPage.cpp" />
+    <ClCompile Include="views\pages\TimeDetailPage.cpp" />
+    <ClCompile Include="views\pages\EventPickerPage.cpp" />
+    <ClCompile Include="views\pages\NotesPage.cpp" />
+    <ClCompile Include="views\pages\KnowledgePage.cpp" />
+    <ClCompile Include="views\pages\KnowledgeCatalogPage.cpp" />
+    <ClCompile Include="views\pages\LedgerPage.cpp" />
+    <ClCompile Include="views\pages\RelatedTodoPage.cpp" />
+    <ClCompile Include="views\pages\SevenDayPage.cpp" />
+    <ClCompile Include="views\pages\SettingsPage.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="comps\button\GameButton.h" />
+    <ClInclude Include="comps\panel\PageScaffold.h" />
+    <ClInclude Include="comps\theme\GameTheme.h" />
+    <ClInclude Include="controller\domain\GameState.h" />
+    <ClInclude Include="controller\domain\GameRules.h" />
+    <ClInclude Include="controller\domain\game\GameAction.h" />
+    <ClInclude Include="controller\flow\GameFlowController.h" />
+    <ClInclude Include="controller\flow\LocalGameFlowController.h" />
+    <ClInclude Include="controller\GameCore.h" />
+    <ClInclude Include="global\Const.h" />
+    <ClInclude Include="global\GameRunTimeData.h" />
+    <ClInclude Include="global\AppDraft.h" />
+    <ClInclude Include="utils\SelfTest.h" />
+    <ClInclude Include="utils\Clock.h" />
+    <ClInclude Include="utils\Music.h" />
+    <ClInclude Include="views\AbstractGameView.h" />
+    <ClInclude Include="views\AppPage.h" />
+    <ClInclude Include="views\PageRouter.h" />
+    <ClInclude Include="views\pages\GamePage.h" />
+    <ClInclude Include="views\pages\ResultPage.h" />
+    <ClInclude Include="views\pages\HomePage.h" />
+    <ClInclude Include="views\ViewStatus.h" />
+    <ClInclude Include="controller\domain\AppTypes.h" />
+    <ClInclude Include="controller\domain\AppData.h" />
+    <ClInclude Include="controller\flow\TodoFlow.h" />
+    <ClInclude Include="controller\flow\FocusFlow.h" />
+    <ClInclude Include="controller\flow\TimeFlow.h" />
+    <ClInclude Include="controller\flow\ReportFlow.h" />
+    <ClInclude Include="controller\flow\NoteFlow.h" />
+    <ClInclude Include="controller\flow\KnowledgeFlow.h" />
+    <ClInclude Include="controller\flow\LedgerFlow.h" />
+    <ClInclude Include="utils\AppStore.h" />
+    <ClInclude Include="views\pages\TodoPage.h" />
+    <ClInclude Include="views\pages\CalendarPage.h" />
+    <ClInclude Include="views\pages\TimeDetailPage.h" />
+    <ClInclude Include="views\pages\EventPickerPage.h" />
+    <ClInclude Include="views\pages\NotesPage.h" />
+    <ClInclude Include="views\pages\KnowledgePage.h" />
+    <ClInclude Include="views\pages\KnowledgeCatalogPage.h" />
+    <ClInclude Include="views\pages\LedgerPage.h" />
+    <ClInclude Include="views\pages\RelatedTodoPage.h" />
+    <ClInclude Include="views\pages\SevenDayPage.h" />
+    <ClInclude Include="views\pages\SettingsPage.h" />
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{7E6B5A3F-2E38-4F48-9C33-3D58F4F8A111}</ProjectGuid>
+    <RootNamespace>game</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>game</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' &gt;= '18.0'">v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset Condition="'$(VisualStudioVersion)' &gt;= '18.0'">v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(ProjectDir)x64\Debug\</OutDir>
+    <IntDir>$(ProjectDir)x64\Debug\obj\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(ProjectDir)x64\Release\</OutDir>
+    <IntDir>$(ProjectDir)x64\Release\obj\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalOptions>/source-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_CRT_SECURE_NO_WARNINGS;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalOptions>/source-charset:utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>
