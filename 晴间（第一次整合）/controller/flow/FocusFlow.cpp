@@ -1,7 +1,63 @@
 // 专注流程（C 风格）；函数说明见 FocusFlow.h。
 #include "FocusFlow.h"
 
+#include <stdio.h>
+
+#include "../domain/GameRules.h"
+
 FocusState g_focus_state = {false, false, -1, 25, 0, 0, 0};
+
+static void set_error(char* error, int error_size, const char* message) {
+    if (error != NULL && error_size > 0) {
+        snprintf(error, (size_t)error_size, "%s", message);
+    }
+}
+
+static Category focus_record_category(const AppStore* store, int task_id) {
+    int i;
+    if (store != NULL && task_id >= 0) {
+        for (i = 0; i < store->data.task_count && i < APP_MAX_TASKS; ++i) {
+            if (store->data.tasks[i].id == task_id) {
+                return store->data.tasks[i].category;
+            }
+        }
+    }
+    return CATEGORY_UNCATEGORIZED;
+}
+
+static bool append_focus_record(AppStore* store, const char* date, int minutes,
+                                char* error, int error_size) {
+    TimeRecord record;
+    int count;
+    if (store == NULL) {
+        set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    count = store->data.time_record_count;
+    if (count < 0) {
+        count = 0;
+    }
+    if (count >= APP_MAX_TIME_RECORDS) {
+        set_error(error, error_size, "时间记录数量已达上限");
+        return false;
+    }
+    time_record_reset(&record);
+    record.id = store->data.next_time_record_id;
+    record.kind = TIME_ENTRY_FOCUS;
+    snprintf(record.date, sizeof(record.date), "%s", date != NULL ? date : "");
+    record.duration_minutes = minutes;
+    record.task_id = g_focus_state.task_id;
+    record.category = focus_record_category(store, g_focus_state.task_id);
+    store->data.time_records[count] = record;
+    store->data.time_record_count = count + 1;
+    store->data.next_time_record_id += 1;
+    if (!store_save(store, error, error_size)) {
+        store->data.time_record_count = count;
+        store->data.next_time_record_id -= 1;
+        return false;
+    }
+    return true;
+}
 
 /**
  * 功能:
@@ -13,10 +69,35 @@ FocusState g_focus_state = {false, false, -1, 25, 0, 0, 0};
  * 返回值: void
  */
 void focus_start(AppStore* store, int task_id, int minutes, long long now_ms) {
-    (void)store;
-    (void)task_id;
-    (void)minutes;
-    (void)now_ms;
+    long long total_ms;
+    int i;
+    if (minutes < 1) {
+        minutes = 1;
+    } else if (minutes > 180) {
+        minutes = 180;
+    }
+    if (task_id < 0 || store == NULL) {
+        task_id = -1;
+    } else {
+        bool found = false;
+        for (i = 0; i < store->data.task_count && i < APP_MAX_TASKS; ++i) {
+            if (store->data.tasks[i].id == task_id) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            task_id = -1;
+        }
+    }
+    total_ms = (long long)minutes * 60000LL;
+    g_focus_state.active = true;
+    g_focus_state.paused = false;
+    g_focus_state.task_id = task_id;
+    g_focus_state.planned_minutes = minutes;
+    g_focus_state.remaining_ms = total_ms;
+    g_focus_state.elapsed_ms = 0;
+    g_focus_state.end_timestamp_ms = now_ms + total_ms;
 }
 
 /**
@@ -28,7 +109,21 @@ void focus_start(AppStore* store, int task_id, int minutes, long long now_ms) {
  * 返回值: void
  */
 void focus_pause(long long now_ms) {
-    (void)now_ms;
+    long long total_ms;
+    long long remaining;
+    if (!g_focus_state.active || g_focus_state.paused) {
+        return;
+    }
+    total_ms = (long long)g_focus_state.planned_minutes * 60000LL;
+    remaining = g_focus_state.end_timestamp_ms - now_ms;
+    if (remaining < 0) {
+        remaining = 0;
+    } else if (remaining > total_ms) {
+        remaining = total_ms;
+    }
+    g_focus_state.remaining_ms = remaining;
+    g_focus_state.elapsed_ms = total_ms - remaining;
+    g_focus_state.paused = true;
 }
 
 /**
@@ -40,7 +135,11 @@ void focus_pause(long long now_ms) {
  * 返回值: void
  */
 void focus_resume(long long now_ms) {
-    (void)now_ms;
+    if (!g_focus_state.active || !g_focus_state.paused) {
+        return;
+    }
+    g_focus_state.paused = false;
+    g_focus_state.end_timestamp_ms = now_ms + g_focus_state.remaining_ms;
 }
 
 /**
@@ -55,12 +154,44 @@ void focus_resume(long long now_ms) {
  */
 bool focus_finish_early(AppStore* store, long long now_ms, const char* date,
                         char* error, int error_size) {
-    (void)store;
-    (void)now_ms;
-    (void)date;
-    (void)error;
-    (void)error_size;
-    return false;
+    long long total_ms;
+    long long elapsed;
+    long long seconds;
+    int minutes;
+    if (!g_focus_state.active) {
+        set_error(error, error_size, "当前没有进行中的专注");
+        return false;
+    }
+    if (store == NULL) {
+        set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    if (date == NULL || !gr_is_valid_date(date)) {
+        set_error(error, error_size, "日期格式应为 YYYY-MM-DD");
+        return false;
+    }
+    total_ms = (long long)g_focus_state.planned_minutes * 60000LL;
+    if (g_focus_state.paused) {
+        elapsed = g_focus_state.elapsed_ms;
+    } else {
+        elapsed = total_ms - (g_focus_state.end_timestamp_ms - now_ms);
+    }
+    if (elapsed < 0) {
+        elapsed = 0;
+    } else if (elapsed > total_ms) {
+        elapsed = total_ms;
+    }
+    seconds = elapsed / 1000;
+    if (seconds <= 0) {
+        set_error(error, error_size, "专注时间不足 1 秒");
+        return false;
+    }
+    minutes = gr_round_focus_minutes((int)seconds);
+    if (!append_focus_record(store, date, minutes, error, error_size)) {
+        return false;
+    }
+    focus_reset();
+    return true;
 }
 
 /**
@@ -71,6 +202,11 @@ bool focus_finish_early(AppStore* store, long long now_ms, const char* date,
  * 返回值: void
  */
 void focus_reset(void) {
+    g_focus_state.active = false;
+    g_focus_state.paused = false;
+    g_focus_state.remaining_ms = 0;
+    g_focus_state.elapsed_ms = 0;
+    g_focus_state.end_timestamp_ms = 0;
 }
 
 /**
@@ -82,9 +218,18 @@ void focus_reset(void) {
  * 返回值: void
  */
 void focus_update(AppStore* store, long long now_ms, const char* date) {
-    (void)store;
-    (void)now_ms;
-    (void)date;
+    if (!g_focus_state.active || g_focus_state.paused) {
+        return;
+    }
+    if (store == NULL || date == NULL || !gr_is_valid_date(date)) {
+        return;
+    }
+    if (now_ms < g_focus_state.end_timestamp_ms) {
+        return;
+    }
+    if (append_focus_record(store, date, g_focus_state.planned_minutes, NULL, 0)) {
+        focus_reset();
+    }
 }
 
 /**
@@ -93,7 +238,7 @@ void focus_update(AppStore* store, long long now_ms, const char* date) {
  * 返回值: active 为 true 时返回 true
  */
 bool focus_is_active(void) {
-    return false;
+    return g_focus_state.active;
 }
 
 /**
@@ -102,7 +247,7 @@ bool focus_is_active(void) {
  * 返回值: paused 为 true 时返回 true
  */
 bool focus_is_paused(void) {
-    return false;
+    return g_focus_state.paused;
 }
 
 /**
@@ -111,7 +256,7 @@ bool focus_is_paused(void) {
  * 返回值: planned_minutes
  */
 int focus_get_planned_minutes(void) {
-    return 0;
+    return g_focus_state.planned_minutes;
 }
 
 /**
@@ -120,7 +265,7 @@ int focus_get_planned_minutes(void) {
  * 返回值: task_id；-1 表示自由专注
  */
 int focus_get_task_id(void) {
-    return -1;
+    return g_focus_state.task_id;
 }
 
 /**
@@ -132,8 +277,19 @@ int focus_get_task_id(void) {
  * 返回值: 剩余秒数
  */
 int focus_get_remaining_seconds(long long now_ms) {
-    (void)now_ms;
-    return 0;
+    long long remaining;
+    if (!g_focus_state.active) {
+        return 0;
+    }
+    if (g_focus_state.paused) {
+        remaining = g_focus_state.remaining_ms;
+    } else {
+        remaining = g_focus_state.end_timestamp_ms - now_ms;
+    }
+    if (remaining <= 0) {
+        return 0;
+    }
+    return (int)((remaining + 999LL) / 1000LL);
 }
 
 /**
@@ -142,9 +298,7 @@ int focus_get_remaining_seconds(long long now_ms) {
  * 返回值: 当天专注分钟数
  */
 int focus_get_today_focus_minutes(AppStore* store, const char* date) {
-    (void)store;
-    (void)date;
-    return 0;
+    return gr_focus_minutes_on_date(store != NULL ? &store->data : NULL, date);
 }
 
 /**
@@ -153,9 +307,7 @@ int focus_get_today_focus_minutes(AppStore* store, const char* date) {
  * 返回值: 当天专注轮数
  */
 int focus_get_today_rounds(AppStore* store, const char* date) {
-    (void)store;
-    (void)date;
-    return 0;
+    return gr_focus_rounds_on_date(store != NULL ? &store->data : NULL, date);
 }
 
 /**
@@ -167,8 +319,20 @@ int focus_get_today_rounds(AppStore* store, const char* date) {
  * 返回值: 实际写入条数
  */
 int focus_get_recent_records(AppStore* store, TimeRecord* out, int max_out) {
-    (void)store;
-    (void)out;
-    (void)max_out;
-    return 0;
+    int count;
+    int i;
+    int written = 0;
+    if (store == NULL || out == NULL || max_out <= 0) {
+        return 0;
+    }
+    count = store->data.time_record_count;
+    if (count > APP_MAX_TIME_RECORDS) {
+        count = APP_MAX_TIME_RECORDS;
+    }
+    for (i = count - 1; i >= 0 && written < max_out; --i) {
+        if (store->data.time_records[i].kind == TIME_ENTRY_FOCUS) {
+            out[written++] = store->data.time_records[i];
+        }
+    }
+    return written;
 }
