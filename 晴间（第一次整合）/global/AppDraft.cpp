@@ -1,5 +1,6 @@
 // 跨页面补录草稿和知识目录前缀。
 #include "AppDraft.h"
+#include <string.h>
 
 TimeDraft g_timeDraft;
 char g_knowledge_prefix[APP_PATH_SIZE];
@@ -12,4 +13,6 @@ char g_knowledge_prefix[APP_PATH_SIZE];
  * 返回值: void
  */
 void time_draft_clear(void) {
+	memset(&g_timeDraft, 0, sizeof(g_timeDraft));
+	g_timeDraft.task_id = g_timeDraft.schedule_id = -1;
 }

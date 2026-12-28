@@ -63,25 +63,18 @@ bool clock_date_parts(const char* date, int* year, int* month, int* day) {
     (void)month;
     (void)day;
 
-    //记入除2月外的天数，使用数组索引搜索对应月份天数
-    int d[13] = { 0,31,0,31,30,31,30,31,31,30,31,30,31 };
     //创建临时变量ty,tm,td代表temp_year, temp_month, temp_day
     int ty = 0, tm = 0, td = 0;
-    sscanf(date, "%04d-%02d-%02d", &ty, &tm, &td);
+    if (sscanf(date, "%04d-%02d-%02d", &ty, &tm, &td) != 3) {
+        return false;
+    }
 
     //判断year, month合法性
     if (ty >= 1 && ty <= 9999 && tm >= 1 && tm <= 12) {
-        //判断year是否为闰年
-        if (tm == 2) {
-            if ((ty % 4 == 0 && ty % 100) || ty % 400 == 0) {
-                d[2] = 29;
-            }
-            else {
-                d[2] = 28;
-            }
-        }
+        //寻找当月最大天数
+        int max_d=clock_days_in_month(ty, tm);
         //判断day合法性
-        if (td >= 1 && td <= d[tm]) {
+        if (td >= 1 && td <= max_d) {
             //year,month,day同时合法时写入输出参数，并返回true
             *year = ty;
             *month = tm;
@@ -104,6 +97,10 @@ int clock_days_in_month(int year, int month) {
     (void)year;
     (void)month;
 
+    //检查年份合法性
+    if (year < 1 || year>9999) {
+        return 0;
+    }
     //检查月份合法性
     if (month >= 1 && month <= 12) {
         int day = 0;
@@ -164,15 +161,22 @@ bool clock_add_days(const char* date, int days, char* out, int out_size) {
         out[0] = '\0';
         //创建临时变量
         int ty = 0, tm = 0, td = 0;
-        clock_date_parts(date, &ty, &tm, &td);
-        struct tm local_time {};
-        local_time.tm_year = ty - 1900;
-        local_time.tm_mon = tm - 1;
-        local_time.tm_mday = td;
-        time_t sec = mktime(&local_time);
+        //获取当前时间的年月日
+        if (clock_date_parts(date, &ty, &tm, &td) == false) {
+            return false;
+        }
+        struct tm xc_local_time {};
+        xc_local_time.tm_year = ty - 1900;
+        xc_local_time.tm_mon = tm - 1;
+        xc_local_time.tm_mday = td;
+        //转为时间戳，进行偏移计算
+        time_t sec = mktime(&xc_local_time);
         sec += (long long)days * 86400;
-        localtime_s(&local_time, &sec);
-        strftime(out, out_size, "%Y-%m-%d", &local_time);
+        if (localtime_s(&xc_local_time, &sec)!=0) {
+            return false;
+        }
+        //偏移后转化成偏移后时间，并格式化
+        strftime(out, out_size, "%Y-%m-%d", &xc_local_time);
         return true;
     }
     
@@ -192,6 +196,35 @@ bool clock_add_months(const char* date, int months, char* out, int out_size) {
     (void)months;
     if (out != NULL && out_size > 0) {
         out[0] = '\0';
+        //解析date
+        int xc_year = 0, xc_month = 0, xc_day = 0;
+        if (clock_date_parts(date, &xc_year, &xc_month, &xc_day) == true) {
+            //计算目标年月
+                //1.把月份转为0基（0~11）
+            xc_month += months - 1;
+                //2.偏移后为负值，直到变正前，每次月份+12，年数-1
+            while (xc_month < 0) {
+                xc_month += 12;
+                xc_year--;
+            }
+                //3.计算年份
+            xc_year += (xc_month / 12);
+                //4.计算月份（包含转回1基）
+            xc_month %= 12;
+            xc_month += 1;
+            //寻找当月最大天数
+            int max_d = clock_days_in_month(xc_year, xc_month);
+            //防止过度偏移
+            if (max_d == 0) {
+                return false;
+            }
+            //如果原日超过目标月天数，钳制到当月最后一天
+            if (xc_day > max_d && max_d) {
+                xc_day = max_d;
+            }
+            clock_format_date(xc_year, xc_month, xc_day, out, out_size);
+            return true;
+        }
     }
     return false;
 }
@@ -203,5 +236,17 @@ bool clock_add_months(const char* date, int months, char* out, int out_size) {
  */
 int clock_weekday(const char* date) {
     (void)date;
+    int xc_y = 0, xc_m = 0, xc_d = 0;
+    if (clock_date_parts(date, &xc_y, &xc_m, &xc_d) == true) {
+        //1.如月份为1，2月，则转化为上一年的13，14月
+        if (xc_m == 1 || xc_m == 2) {
+            xc_m += 12;
+            xc_y -= 1;
+        }
+        //2.计算w，对应结果
+        //基姆拉尔森公式
+        int w = (xc_d + 2 * xc_m + 3 * (xc_m + 1) / 5 + xc_y + xc_y / 4 - xc_y / 100 + xc_y / 400 + 1) % 7;
+        return w;
+    }
     return -1;
 }
