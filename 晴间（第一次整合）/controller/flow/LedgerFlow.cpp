@@ -1,6 +1,18 @@
 // 账本与设置流程（C 风格）；函数说明见 LedgerFlow.h。
 #include "LedgerFlow.h"
 
+#include <stdio.h>
+#include <string.h>
+
+#include "../domain/GameRules.h"
+
+/** 把中文失败原因写入 error，最多写 error_size - 1 个字符并保证 '\0' 结尾。 */
+static void ledger_set_error(char* error, int error_size, const char* message) {
+    if (error != NULL && error_size > 0) {
+        snprintf(error, (size_t)error_size, "%s", message);
+    }
+}
+
 /**
  * 功能: 调用 store_list_ledgers 取账本名列表。
  * 参数: store 存储对象；out 输出二维字符数组；max_out 输出上限
@@ -10,7 +22,10 @@ int ledger_get_ledgers(AppStore* store, char out[][APP_LEDGER_NAME_SIZE], int ma
     (void)store;
     (void)out;
     (void)max_out;
-    return 0;
+    if (store == NULL || out == NULL || max_out <= 0) {
+        return 0;
+    }
+    return store_list_ledgers(store, out, max_out);
 }
 
 /**
@@ -20,7 +35,10 @@ int ledger_get_ledgers(AppStore* store, char out[][APP_LEDGER_NAME_SIZE], int ma
  */
 const char* ledger_get_current(AppStore* store) {
     (void)store;
-    return "";
+    if (store == NULL) {
+        return "";
+    }
+    return store_current_ledger(store);
 }
 
 /**
@@ -37,7 +55,19 @@ bool ledger_create(AppStore* store, const char* name, bool copy_current,
     (void)copy_current;
     (void)error;
     (void)error_size;
-    return false;
+    if (store == NULL) {
+        ledger_set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    if (name == NULL || name[0] == '\0') {
+        ledger_set_error(error, error_size, "账本名不能为空");
+        return false;
+    }
+    if (!gr_is_valid_ledger_name(name)) {
+        ledger_set_error(error, error_size, "账本名不合法");
+        return false;
+    }
+    return store_create_ledger(store, name, copy_current, error, error_size);
 }
 
 /**
@@ -50,7 +80,15 @@ bool ledger_switch(AppStore* store, const char* name, char* error, int error_siz
     (void)name;
     (void)error;
     (void)error_size;
-    return false;
+    if (store == NULL) {
+        ledger_set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    if (name == NULL || name[0] == '\0') {
+        ledger_set_error(error, error_size, "账本名为空");
+        return false;
+    }
+    return store_switch_ledger(store, name, error, error_size);
 }
 
 /**
@@ -64,7 +102,15 @@ bool ledger_backup(AppStore* store, char* out_path, int out_size, char* error, i
     (void)out_size;
     (void)error;
     (void)error_size;
-    return false;
+    if (store == NULL) {
+        ledger_set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    if (out_path == NULL || out_size <= 0) {
+        ledger_set_error(error, error_size, "备份参数为空");
+        return false;
+    }
+    return store_backup_ledger(store, out_path, out_size, error, error_size);
 }
 
 /**
@@ -77,7 +123,15 @@ bool ledger_restore(AppStore* store, const char* backup_path, char* error, int e
     (void)backup_path;
     (void)error;
     (void)error_size;
-    return false;
+    if (store == NULL) {
+        ledger_set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    if (backup_path == NULL || backup_path[0] == '\0') {
+        ledger_set_error(error, error_size, "备份路径为空");
+        return false;
+    }
+    return store_restore_ledger(store, backup_path, error, error_size);
 }
 
 /**
@@ -90,7 +144,15 @@ bool ledger_migrate(AppStore* store, const char* legacy_path, char* error, int e
     (void)legacy_path;
     (void)error;
     (void)error_size;
-    return false;
+    if (store == NULL) {
+        ledger_set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    if (legacy_path == NULL || legacy_path[0] == '\0') {
+        ledger_set_error(error, error_size, "旧存档路径为空");
+        return false;
+    }
+    return store_migrate_legacy_save(store, legacy_path, error, error_size);
 }
 
 /**
@@ -100,7 +162,10 @@ bool ledger_migrate(AppStore* store, const char* legacy_path, char* error, int e
  */
 ThemeStyle ledger_get_theme(AppStore* store) {
     (void)store;
-    return THEME_CLEAR_SKY;
+    if (store == NULL) {
+        return THEME_CLEAR_SKY;
+    }
+    return store->settings.theme;
 }
 
 /**
@@ -112,11 +177,26 @@ ThemeStyle ledger_get_theme(AppStore* store) {
  * 返回值: 成功 true，失败 false
  */
 bool ledger_set_theme(AppStore* store, ThemeStyle theme, char* error, int error_size) {
+    ThemeStyle old_theme;
     (void)store;
     (void)theme;
     (void)error;
     (void)error_size;
-    return false;
+    if (store == NULL) {
+        ledger_set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    if ((int)theme < (int)THEME_CLEAR_SKY || (int)theme > (int)THEME_STARRY_NIGHT) {
+        ledger_set_error(error, error_size, "主题类型不合法");
+        return false;
+    }
+    old_theme = store->settings.theme;
+    store->settings.theme = theme;
+    if (!store_save_settings(store, error, error_size)) {
+        store->settings.theme = old_theme;
+        return false;
+    }
+    return true;
 }
 
 /**
@@ -126,7 +206,10 @@ bool ledger_set_theme(AppStore* store, ThemeStyle theme, char* error, int error_
  */
 const char* ledger_get_background(AppStore* store) {
     (void)store;
-    return "";
+    if (store == NULL) {
+        return "";
+    }
+    return store->settings.background_path;
 }
 
 /**
@@ -138,11 +221,40 @@ const char* ledger_get_background(AppStore* store) {
  * 返回值: 成功 true，失败 false
  */
 bool ledger_set_background(AppStore* store, const char* path, char* error, int error_size) {
+    char new_path[APP_PATH_SIZE];
+    char old_path[APP_PATH_SIZE];
     (void)store;
     (void)path;
     (void)error;
     (void)error_size;
-    return false;
+    if (store == NULL) {
+        ledger_set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    if (path == NULL) {
+        ledger_set_error(error, error_size, "背景路径为空");
+        return false;
+    }
+    if (strlen(path) >= APP_PATH_SIZE) {
+        ledger_set_error(error, error_size, "背景路径过长");
+        return false;
+    }
+    if (path[0] != '\0') {
+        FILE* probe = fopen(path, "rb");
+        if (probe == NULL) {
+            ledger_set_error(error, error_size, "背景文件无法读取");
+            return false;
+        }
+        fclose(probe);
+    }
+    snprintf(new_path, sizeof(new_path), "%s", path);
+    snprintf(old_path, sizeof(old_path), "%s", store->settings.background_path);
+    snprintf(store->settings.background_path, sizeof(store->settings.background_path), "%s", new_path);
+    if (!store_save_settings(store, error, error_size)) {
+        snprintf(store->settings.background_path, sizeof(store->settings.background_path), "%s", old_path);
+        return false;
+    }
+    return true;
 }
 
 /**
@@ -152,7 +264,10 @@ bool ledger_set_background(AppStore* store, const char* path, char* error, int e
  */
 const char* ledger_get_music_path(AppStore* store) {
     (void)store;
-    return "";
+    if (store == NULL) {
+        return "";
+    }
+    return store->settings.music_path;
 }
 
 /**
@@ -164,11 +279,40 @@ const char* ledger_get_music_path(AppStore* store) {
  * 返回值: 成功 true，失败 false
  */
 bool ledger_set_music_path(AppStore* store, const char* path, char* error, int error_size) {
+    char new_path[APP_PATH_SIZE];
+    char old_path[APP_PATH_SIZE];
     (void)store;
     (void)path;
     (void)error;
     (void)error_size;
-    return false;
+    if (store == NULL) {
+        ledger_set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    if (path == NULL) {
+        ledger_set_error(error, error_size, "音乐路径为空");
+        return false;
+    }
+    if (strlen(path) >= APP_PATH_SIZE) {
+        ledger_set_error(error, error_size, "音乐路径过长");
+        return false;
+    }
+    if (path[0] != '\0') {
+        FILE* probe = fopen(path, "rb");
+        if (probe == NULL) {
+            ledger_set_error(error, error_size, "音乐文件无法读取");
+            return false;
+        }
+        fclose(probe);
+    }
+    snprintf(new_path, sizeof(new_path), "%s", path);
+    snprintf(old_path, sizeof(old_path), "%s", store->settings.music_path);
+    snprintf(store->settings.music_path, sizeof(store->settings.music_path), "%s", new_path);
+    if (!store_save_settings(store, error, error_size)) {
+        snprintf(store->settings.music_path, sizeof(store->settings.music_path), "%s", old_path);
+        return false;
+    }
+    return true;
 }
 
 /**
@@ -178,7 +322,10 @@ bool ledger_set_music_path(AppStore* store, const char* path, char* error, int e
  */
 bool ledger_is_music_enabled(AppStore* store) {
     (void)store;
-    return false;
+    if (store == NULL) {
+        return false;
+    }
+    return store->settings.music_enabled;
 }
 
 /**
@@ -190,9 +337,21 @@ bool ledger_is_music_enabled(AppStore* store) {
  * 返回值: 成功 true，失败 false
  */
 bool ledger_set_music_enabled(AppStore* store, bool enabled, char* error, int error_size) {
+    bool old_enabled;
     (void)store;
     (void)enabled;
     (void)error;
     (void)error_size;
-    return false;
+    if (store == NULL) {
+        ledger_set_error(error, error_size, "存储对象为空");
+        return false;
+    }
+    old_enabled = store->settings.music_enabled;
+    store->settings.music_enabled = enabled;
+    if (!store_save_settings(store, error, error_size)) {
+        store->settings.music_enabled = old_enabled;
+        return false;
+    }
+    return true;
 }
+实现 LedgerFlow 账本与设置流程
