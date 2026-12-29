@@ -1,0 +1,100 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "AppStore.h",
+              "DocumentMoniker": "D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.h",
+              "RelativeDocumentMoniker": "\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.h",
+              "ToolTip": "D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.h",
+              "RelativeToolTip": "\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAB0AAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-12-29T04:23:53.669Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "AppStore.cpp",
+              "DocumentMoniker": "D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.cpp",
+              "RelativeDocumentMoniker": "\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.cpp",
+              "ToolTip": "D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.cpp",
+              "RelativeToolTip": "\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\utils\\AppStore.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEYCAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-12-29T04:23:52.758Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "TodoFlow.h",
+              "DocumentMoniker": "D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.h",
+              "RelativeDocumentMoniker": "\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.h",
+              "ToolTip": "D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.h",
+              "RelativeToolTip": "\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.h",
+              "ViewState": "AgIAAC0AAAAAAAAAAAAAAGIAAAADAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-12-29T04:09:37.665Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "TodoFlow.cpp",
+              "DocumentMoniker": "D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.cpp",
+              "RelativeDocumentMoniker": "\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.cpp",
+              "ToolTip": "D:\\git-team\u2018project_2\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u65B0\u5EFA\u6587\u4EF6\u5939\\\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.cpp",
+              "RelativeToolTip": "\u6674\u95F4\uFF08\u7B2C\u4E00\u6B21\u6574\u5408\uFF09\\controller\\flow\\TodoFlow.cpp",
+              "ViewState": "AgIAABIAAAAAAAAAAAAAABgAAAAXAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-12-29T04:09:36.419Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%3"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
