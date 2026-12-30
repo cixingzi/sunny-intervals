@@ -1,36 +1,43 @@
 // 背景音乐播放（C 风格）；函数说明见 Music.h。
-#include "Music.h"
+#include <windows.h>
 #include <mmsystem.h>
-#include <cstring>
+#include <stdio.h>
+
+#include "Music.h"
+
 #pragma comment(lib, "winmm.lib")
 
-void music_sync(const AppStore* store)
-{
-    if (store == nullptr)
-    {
-        PlaySoundW(NULL, NULL, 0);
+static void music_close(void) {
+    mciSendStringW(L"stop qjbgm", NULL, 0, NULL);
+    mciSendStringW(L"close qjbgm", NULL, 0, NULL);
+}
+
+void music_sync(const AppStore* store) {
+    wchar_t widePath[APP_PATH_SIZE];
+    wchar_t command[1024];
+
+    music_close();
+    if (store == NULL ||
+        !store->settings.music_enabled ||
+        store->settings.music_path[0] == '\0') {
+        return;
+    }
+    if (MultiByteToWideChar(CP_UTF8, 0, store->settings.music_path, -1,
+                            widePath, APP_PATH_SIZE) <= 0) {
         return;
     }
 
-    if (store->music_enabled &&
-        store->music_path != nullptr &&
-        store->music_path[0] != '\0')
-    {
-        int wlen = MultiByteToWideChar(CP_UTF8, 0,
-            store->music_path, -1, NULL, 0);
-        if (wlen > 0)
-        {
-            wchar_t* wpath = new wchar_t[wlen];
-            MultiByteToWideChar(CP_UTF8, 0, store->music_path, -1, wpath, wlen);
-            // 循环 + 异步，避免卡死
-            PlaySoundW(wpath, NULL, SND_FILENAME | SND_LOOP | SND_ASYNC);
-            delete[] wpath;
+    swprintf_s(command, 1024, L"open \"%s\" alias qjbgm", widePath);
+    if (mciSendStringW(command, NULL, 0, NULL) != 0) {
+        swprintf_s(command, 1024, L"open \"%s\" type mpegvideo alias qjbgm", widePath);
+        if (mciSendStringW(command, NULL, 0, NULL) != 0) {
+            swprintf_s(command, 1024, L"open \"%s\" type waveaudio alias qjbgm", widePath);
+            if (mciSendStringW(command, NULL, 0, NULL) != 0) {
+                return;
+            }
         }
     }
-    else
-    {
-        PlaySoundW(NULL, NULL, 0);
+    if (mciSendStringW(L"play qjbgm repeat", NULL, 0, NULL) != 0) {
+        music_close();
     }
-
-    (void)store;
 }

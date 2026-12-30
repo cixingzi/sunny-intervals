@@ -71,15 +71,16 @@ int todo_get_tasks_by_date(AppStore* store, const char* date, Task* out, int max
  * 返回值: 找到返回只读指针；找不到或参数为空返回 NULL
  */
 const Task* todo_find_task(AppStore* store, int task_id) {
-    if (!store)  return NULL;
-    for (int i = 0;i < store->data.task_count;i++) {
-        if (task_id == store->data.tasks[i].id) {
-            return &store->data.tasks[i];
-}
+    int i;
+    if (!store) {
         return NULL;
     }
-
-   
+    for (i = 0; i < store->data.task_count; ++i) {
+        if (task_id == store->data.tasks[i].id) {
+            return &store->data.tasks[i];
+        }
+    }
+    return NULL;
 }
 
 /**
@@ -283,19 +284,16 @@ int todo_get_schedules(AppStore* store, const char* date, Schedule* out, int max
  * 返回值: 找到返回只读指针；找不到或参数为空返回 NULL
  */
 const Schedule* todo_find_schedule(AppStore* store, int schedule_id) {
-    if (!store) return NULL;
-    for (int i = 0;i < store->data.schedule_count;i++) {
-        if (schedule_id==store->data.schedules[i].id) {
-            return &store->data.schedules[i];
-
-        }
-
+    int i;
+    if (!store) {
         return NULL;
-
     }
-
-
-
+    for (i = 0; i < store->data.schedule_count; ++i) {
+        if (schedule_id == store->data.schedules[i].id) {
+            return &store->data.schedules[i];
+        }
+    }
+    return NULL;
 }
 
 /**

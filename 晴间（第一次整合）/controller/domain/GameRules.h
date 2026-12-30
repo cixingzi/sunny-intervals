@@ -264,7 +264,7 @@ int gr_recent_seven_days_focus(const AppData* data, const char* today,
 int gr_completed_tasks_on_date(const AppData* data, const char* date, Task* out, int max_out);
 
 /* ---------------------------------------------------------------------------
- * 随笔 / 知识库
+ * 随笔
  * ------------------------------------------------------------------------- */
 
 /**
@@ -276,26 +276,6 @@ int gr_completed_tasks_on_date(const AppData* data, const char* date, Task* out,
  * 返回值: 找到 true，否则 false
  */
 bool gr_contains_keyword(const char* text, const char* keyword);
-
-/**
- * 功能:
- *   1. 路径不能为空、不能以 '/' 开头或结尾、不能含 "//"。
- *   2. 按 '/' 分割，级数必须在 1~8。
- * 参数: category_path 知识库目录路径
- * 返回值: 合法 true，否则 false
- */
-bool gr_is_valid_topic_path(const char* category_path);
-
-/**
- * 功能:
- *   1. 检查 topic 是否为空。
- *   2. 标题去掉首尾空白后不能为空。
- *   3. 调用 gr_is_valid_topic_path 校验目录。
- *   4. 失败原因写入 error。
- * 参数: topic 待校验主题；error 错误缓冲区；error_size 缓冲区大小
- * 返回值: 通过 true，失败 false
- */
-bool gr_validate_topic(const Topic* topic, char* error, int error_size);
 
 /* ---------------------------------------------------------------------------
  * 账本

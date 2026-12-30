@@ -761,66 +761,6 @@ bool gr_contains_keyword(const char* text, const char* keyword) {
 
 /**
  * 功能:
- *   1. 路径不能为空、不能以 '/' 开头或结尾、不能含 "//"。
- *   2. 按 '/' 分割，级数必须在 1~8。
- * 参数: category_path 知识库目录路径
- * 返回值: 合法 true，否则 false
- */
-bool gr_is_valid_topic_path(const char* category_path) {
-    int levels = 0;
-    size_t len;
-    size_t i;
-    bool segment_has_char = false;
-    if (category_path == NULL || category_path[0] == '\0' || category_path[0] == '/' ||
-        category_path[strlen(category_path) - 1] == '/') {
-        return false;
-    }
-    len = strlen(category_path);
-    for (i = 0; i < len; ++i) {
-        if (category_path[i] == '/') {
-            if (!segment_has_char) {
-                return false;
-            }
-            ++levels;
-            segment_has_char = false;
-        } else {
-            segment_has_char = true;
-        }
-    }
-    if (!segment_has_char) {
-        return false;
-    }
-    ++levels;
-    return levels >= 1 && levels <= 8;
-}
-
-/**
- * 功能:
- *   1. 检查 topic 是否为空。
- *   2. 标题去掉首尾空白后不能为空。
- *   3. 调用 gr_is_valid_topic_path 校验目录。
- *   4. 失败原因写入 error。
- * 参数: topic 待校验主题；error 错误缓冲区；error_size 缓冲区大小
- * 返回值: 通过 true，失败 false
- */
-bool gr_validate_topic(const Topic* topic, char* error, int error_size) {
-    if (topic == NULL) {
-        set_error(error, error_size, "主题数据为空");
-        return false;
-    }
-    if (!trimmed_nonempty(topic->title)) {
-        set_error(error, error_size, "主题标题不能为空");
-        return false;
-    }
-    if (!gr_is_valid_topic_path(topic->category_path)) {
-        set_error(error, error_size, "目录格式错误，最多八级且不能有空目录");
-        return false;
-    }
-    return true;
-}
-
-/**
- * 功能:
  *   1. 名字非空，首尾不能有空白。
  *   2. 不能是“访客”、"."、"..”；长度不超过 32。
  *   3. 不能含控制字符或 Windows 非法字符 < > : " / \ | ? *。

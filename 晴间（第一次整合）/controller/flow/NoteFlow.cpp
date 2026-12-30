@@ -5,9 +5,7 @@
 #include <cstdio>
 #include <ctime>
 
-// 外部依赖，由其他模块实现
-extern bool store_save(AppStore* store, char* error, int error_size);
-extern bool gr_contains_keyword(const Note* n, const char* keyword);
+#include "../domain/GameRules.h"
 
 namespace
 {
@@ -112,7 +110,13 @@ int note_search(AppStore* store, const char* keyword, Note* out, int max_out) {
     int wrote = 0;
     for (int i = 0; i < total; ++i)
     {
-        if (gr_contains_keyword(&buf[i], keyword))
+        bool match = gr_contains_keyword(buf[i].title, keyword) ||
+                     gr_contains_keyword(buf[i].content, keyword);
+        for (int t = 0; t < buf[i].tag_count && !match; ++t)
+        {
+            match = gr_contains_keyword(buf[i].tags[t], keyword);
+        }
+        if (match)
         {
             if (wrote >= max_out)
             {

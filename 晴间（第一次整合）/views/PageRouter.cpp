@@ -4,8 +4,6 @@
 #include "pages/EventPickerPage.h"
 #include "pages/GamePage.h"
 #include "pages/HomePage.h"
-#include "pages/KnowledgeCatalogPage.h"
-#include "pages/KnowledgePage.h"
 #include "pages/LedgerPage.h"
 #include "pages/NotesPage.h"
 #include "pages/RelatedTodoPage.h"
@@ -31,14 +29,10 @@ AbstractGameView* createPage(PageId id) {
         return new ResultPage();
     case PageId::Notes:
         return new NotesPage();
-    case PageId::Knowledge:
-        return new KnowledgePage();
     case PageId::Settings:
         return new SettingsPage();
     case PageId::EventPicker:
         return new EventPickerPage();
-    case PageId::KnowledgeCatalog:
-        return new KnowledgeCatalogPage();
     case PageId::Ledger:
         return new LedgerPage();
     case PageId::RelatedTodo:

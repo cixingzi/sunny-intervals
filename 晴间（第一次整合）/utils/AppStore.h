@@ -44,7 +44,7 @@ extern AppStore appStore;
 /**
  * 功能:
  *   1. 调用 appdata_reset(&store->data)：把 AppData 全部清零，并把
- *      next_task_id、next_schedule_id、next_time_record_id、next_note_id、next_topic_id 都设为 1。
+ *      next_task_id、next_schedule_id、next_time_record_id、next_note_id 都设为 1。
  *   2. 调用 appsettings_reset(&store->settings)：theme = THEME_CLEAR_SKY（0，晴空），
  *      background_path = ""，music_path = ""，music_enabled = false。
  *   3. 把 store->current_ledger 写成字符串 "访客"（即写入字符 '访'、'客'、'\0'）。

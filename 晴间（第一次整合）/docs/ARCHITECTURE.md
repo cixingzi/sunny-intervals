@@ -14,7 +14,7 @@
                                      v
 +----------------------------- 业务层（C 风格，.cpp 文件） ---------------------+
 | controller/flow/*   流程函数：todo_*/focus_*/time_*/report_*/note_*/         |
-|                     knowledge_*/ledger_*，负责校验、写入、保存               |
+|                     ledger_*，负责校验、写入、保存                           |
 | controller/domain/  数据结构和纯规则：AppData / GameRules                    |
 | utils/AppStore      本地文件读写、账本、备份恢复                            |
 +-----------------------------------------------------------------------------+
@@ -38,9 +38,9 @@
 | `global/GameRunTimeData.*`、`Const.h` | C++ | 当前视图、导航请求、退出标志；已实现 |
 | `views/AbstractGameView.*`、`ViewStatus.h` | C++ | 页面基类与生命周期；已实现 |
 | `views/AppPage.*` | C++ | **扩展**：顶栏/底栏、场景、音乐和导航基类；方法为空壳 |
-| `views/PageRouter.*` | C++ | **扩展**：`PageId` 到 14 个页面对象的工厂 |
-| `views/pages/*` | C++ | 14 个页面类/状态字段/注释已写好；`init()`/`draw()` 是空函数 |
-| `global/AppDraft.*` | C 风格 | **扩展**：补录草稿、知识库目录前缀；函数体为空壳 |
+| `views/PageRouter.*` | C++ | **扩展**：`PageId` 到 12 个页面对象的工厂 |
+| `views/pages/*` | C++ | 12 个页面类/状态字段/注释已写好；`init()`/`draw()` 是空函数 |
+| `global/AppDraft.*` | C 风格 | **扩展**：补录草稿；函数体为空壳 |
 | `utils/Clock.*` | C 风格接口 | **扩展**：日期/时间、日期加减、星期；函数体为空壳 |
 | `utils/Music.*` | C 风格接口 | **扩展**：背景音乐播放/停止；函数体为空壳 |
 | `comps/*` | C++ | 按钮、页面骨架（新增文本/标签/进度条/圆环/弹窗接口）、主题（新增颜色字段）；扩展函数体为空壳 |
@@ -52,7 +52,6 @@
 | `controller/flow/TimeFlow.h/.cpp` | C 风格 | 接口和注释；**函数体空实现** |
 | `controller/flow/ReportFlow.h/.cpp` | C 风格 | 接口和注释；**函数体空实现** |
 | `controller/flow/NoteFlow.h/.cpp` | C 风格 | 接口和注释；**函数体空实现** |
-| `controller/flow/KnowledgeFlow.h/.cpp` | C 风格 | 接口和注释；**函数体空实现** |
 | `controller/flow/LedgerFlow.h/.cpp` | C 风格 | 接口和注释（**扩展**音乐路径读取/保存）；**函数体空实现** |
 | `utils/AppStore.h/.cpp` | C 风格 | 文件布局和接口注释；**函数体空实现** |
 | `utils/SelfTest.*` | C++ | 4 个骨架断言 |
@@ -60,14 +59,14 @@
 
 ## 数据与存储
 
-- `AppData` 是账本业务数据的唯一来源：`tasks/schedules/time_records/notes/topics/reviews`
+- `AppData` 是账本业务数据的唯一来源：`tasks/schedules/time_records/notes/reviews`
   固定数组 + count，以及 `next_*_id`。
 - 全局 `AppStore appStore` 准备用来保存当前账本数据和设置；页面/Flow 通过 `&appStore` 访问。
 - 存储目录规划为 `data/`（当前 `store_*` 还是空壳，尚未创建文件）：
   `current.txt`、`ledgers.txt`、`ledger_0.dat ...`、`settings.dat`、`backups/`。
 - 需要保存的修改统一走 Flow；Flow 修改内存后调用 `store_save()`，失败要回滚。
 - `g_focus_state` 是全局专注状态，供首页、专注页、设置页共享。
-- `g_timeDraft` 是事件选择 → 时间明细的补录草稿；`g_knowledge_prefix` 是知识库目录筛选前缀。
+- `g_timeDraft` 是事件选择 → 时间明细的补录草稿。
 
 ## 页面与业务层的关系
 

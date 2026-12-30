@@ -1,178 +1,192 @@
+// 日报流程实现（C 风格）；函数说明见 ReportFlow.h。
 #include "ReportFlow.h"
-#include <string.h>
+
+#include <stdarg.h>
 #include <stdio.h>
+#include <string.h>
 
-/**
- * 功能：
- * 1. 检查 store, out, 并校验 date。
- * 2. 清空 out, 写入 date。
- * 3. 调用 gr_category_minutes_on_date 填分类分钟数。
- * 4. 计算总分钟数、专注轮数，并读取当天回顾。
- * 参数：store 存储对象；date 日报日期；out 日报快照输出
- * 返回值：成功 true，日期或参数非法 false
- */
-bool report_build_daily_report(AppStore* store, const char* date, DailyReport* out)
-{
-    if (store == NULL || date == NULL || out == NULL)
+#include "../domain/GameRules.h"
+
+static void report_set_error(char* error, int error_size, const char* message) {
+    if (error != NULL && error_size > 0) {
+        snprintf(error, (size_t)error_size, "%s", message);
+    }
+}
+
+static void append_text(char* out, int out_size, const char* text) {
+    size_t len;
+    if (out == NULL || out_size <= 0 || text == NULL) {
+        return;
+    }
+    len = strlen(out);
+    if (len < (size_t)out_size - 1) {
+        snprintf(out + len, (size_t)out_size - len, "%s", text);
+    }
+}
+
+static void append_format(char* out, int out_size, const char* format, ...) {
+    char buffer[512];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(buffer, sizeof(buffer), format, args);
+    va_end(args);
+    append_text(out, out_size, buffer);
+}
+
+bool report_build_daily_report(AppStore* store, const char* date, DailyReport* out) {
+    if (store == NULL || out == NULL || !gr_is_valid_date(date)) {
         return false;
-    if (!is_valid_date(date))
-        return false;
-
-    memset(out, 0, sizeof(DailyReport));
-    strncpy(out->date, date, APP_DATE_SIZE - 1);
-    out->date[APP_DATE_SIZE - 1] = '\0';
-
-    if (!gr_category_minutes_on_date(store, date, out))
-        return false;
-
-    // 在这里补充：汇总总分钟、统计轮数，按你结构体成员写
-    // out->total = ...;
-
+    }
+    memset(out, 0, sizeof(*out));
+    snprintf(out->date, APP_DATE_SIZE, "%s", date);
+    gr_category_minutes_on_date(&store->data, date, out->category_minutes);
+    out->total_minutes = out->category_minutes[0] + out->category_minutes[1] +
+                         out->category_minutes[2] + out->category_minutes[3];
+    out->focus_rounds = gr_focus_rounds_on_date(&store->data, date);
+    report_get_review(store, date, &out->review);
     return true;
 }
 
-/**
- * 功能：调用 gr_recent_seven_days_focus 生成最近七天专注趋势。
- * 参数：store 存储对象；today 最后一天；out_dates 输出日期；out_minutes 输出分钟；max_days 最多天数
- * 返回值：实际生成天数
- */
 int report_get_focus_trend(AppStore* store, const char* today,
-    char out_dates[][APP_DATE_SIZE], int* out_minutes, int max_days)
-{
-    if (store == NULL || today == NULL || out_dates == NULL || out_minutes == NULL || max_days <= 0)
+                           char out_dates[][APP_DATE_SIZE], int* out_minutes, int max_days) {
+    if (store == NULL) {
         return 0;
-
-    return gr_recent_seven_days_focus(store, today, out_dates, out_minutes, max_days);
+    }
+    return gr_recent_seven_days_focus(&store->data, today, out_dates, out_minutes, max_days);
 }
 
-/**
- * 功能：
- * 1. 检查参数并初始化 out 为空回顾。
- * 2. 在 reviews 中按 date 查找，找到则复制到 out。
- * 3. 没找到但 date 合法时仍返回 true（空回顾）。
- * 参数：store 存储对象；date 日期；out 回顾输出
- * 返回值：日期合法或找到记录 true，否则 false
- */
-bool report_get_review(AppStore* store, const char* date, DailyReview* out)
-{
-    if (store == NULL || date == NULL || out == NULL)
-        return false;
-    if (!is_valid_date(date))
-        return false;
-
-    memset(out, 0, sizeof(DailyReview));
-    store_find_review(store, date, out);
-
-    return true;
-}
-
-/**
- * 功能：
- * 1. 校验 date；非法写入错误并返回 false。
- * 2. 按 date 查找回顾，存在则记住原值，不存在则追加。
- * 3. 写入 mood 和 line。
- * 4. 调用 store_save；失败恢复原记录或回滚 count。
- * 参数：store 存储对象；date 日期；mood 心情；line 今日一句；error/error_size 错误信息
- * 返回值：成功 true，失败 false
- */
-bool report_save_review(AppStore* store, const char* date, const char* mood, const char* line,
-    char* error, int error_size)
-{
-    if (store == NULL || date == NULL || mood == NULL || line == NULL
-        || error == NULL || error_size <= 0)
-    {
-        snprintf(error, error_size, "参数为空");
+bool report_get_review(AppStore* store, const char* date, DailyReview* out) {
+    int i;
+    if (store == NULL || out == NULL || date == NULL) {
         return false;
     }
-    if (!is_valid_date(date))
-    {
-        snprintf(error, error_size, "日期格式非法");
-        return false;
-    }
-
-    DailyReview old_rev;
-    memset(&old_rev, 0, sizeof(old_rev));
-    bool has_old = store_find_review(store, date, &old_rev);
-
-    if (!store_save(store, date, mood, line))
-    {
-        if (has_old)
-        {
-            store_save(store, date, old_rev.mood, old_rev.line);
+    review_reset(out);
+    snprintf(out->date, APP_DATE_SIZE, "%s", date);
+    for (i = 0; i < store->data.review_count; ++i) {
+        if (strcmp(store->data.reviews[i].date, date) == 0) {
+            *out = store->data.reviews[i];
+            return true;
         }
-        snprintf(error, error_size, "存储写入失败");
+    }
+    return gr_is_valid_date(date);
+}
+
+bool report_save_review(AppStore* store, const char* date, const char* mood, const char* line,
+                        char* error, int error_size) {
+    int i;
+    DailyReview backup;
+    bool found = false;
+    if (store == NULL || date == NULL || !gr_is_valid_date(date)) {
+        report_set_error(error, error_size, "日期格式应为 YYYY-MM-DD");
+        return false;
+    }
+    for (i = 0; i < store->data.review_count; ++i) {
+        if (strcmp(store->data.reviews[i].date, date) == 0) {
+            found = true;
+            backup = store->data.reviews[i];
+            break;
+        }
+    }
+    if (!found) {
+        if (store->data.review_count >= APP_MAX_REVIEWS) {
+            report_set_error(error, error_size, "回顾记录数量已达上限");
+            return false;
+        }
+        i = store->data.review_count;
+        review_reset(&store->data.reviews[i]);
+        snprintf(store->data.reviews[i].date, APP_DATE_SIZE, "%s", date);
+        ++store->data.review_count;
+    }
+    snprintf(store->data.reviews[i].mood, APP_TITLE_SIZE, "%s", mood != NULL ? mood : "");
+    snprintf(store->data.reviews[i].line, APP_NOTE_TEXT_SIZE, "%s", line != NULL ? line : "");
+    if (!store_save(store, error, error_size)) {
+        if (found) {
+            store->data.reviews[i] = backup;
+        } else {
+            --store->data.review_count;
+        }
         return false;
     }
     return true;
 }
 
-/**
- * 功能：
- * 1. 调用 report_build_daily_report 生成日报。
- * 2. 拼接标题、总分钟、四个分类及占比。
- * 3. 拼接完成事项、专注轮数、日程、心情和今日一句。
- * 参数：store 存储对象；date 日期；out 文本缓冲区；out_size 缓冲区大小
- * 返回值：成功 true，失败 false
- */
-bool report_build_text(AppStore* store, const char* date, char* out, int out_size)
-{
-    if (store == NULL || date == NULL || out == NULL || out_size <= 0)
+bool report_build_text(AppStore* store, const char* date, char* out, int out_size) {
+    static const char* category_names[4] = {"未分类", "学习", "工作", "生活"};
+    DailyReport report;
+    DailyReview review;
+    int i;
+    int c;
+    if (store == NULL || out == NULL || out_size <= 0 || !gr_is_valid_date(date)) {
         return false;
-
-    DailyReport dr;
-    memset(&dr, 0, sizeof(dr));
-    if (!report_build_daily_report(store, date, &dr))
+    }
+    if (!report_build_daily_report(store, date, &report)) {
         return false;
-
-    DailyReview rev;
-    memset(&rev, 0, sizeof(rev));
-    report_get_review(store, date, &rev);
-
-    int used = 0;
-    used += snprintf(out + used, out_size - used, "==== %s 日报 ====\n", date);
-    used += snprintf(out + used, out_size - used, "总专注时长：%d 分钟\n", dr.total);
-    // 在这里按你结构体实际成员继续拼接各个分类、占比、轮数、心情等
-    // used += snprintf(out + used, out_size - used, "xxx：%d\n", dr.xxx);
-
-    if (used >= out_size)
-        return false;
+    }
+    out[0] = '\0';
+    append_format(out, out_size, "【%s 日报】\n", date);
+    append_format(out, out_size, "总投入：%d 分钟\n", report.total_minutes);
+    for (c = 0; c < 4; ++c) {
+        append_format(out, out_size, "%s：%d 分钟（%.1f%%）\n", category_names[c],
+                      report.category_minutes[c],
+                      gr_ratio(report.category_minutes[c], report.total_minutes) * 100.0);
+    }
+    append_text(out, out_size, "完成事项：\n");
+    {
+        int found = 0;
+        for (i = 0; i < store->data.task_count; ++i) {
+            const Task* task = &store->data.tasks[i];
+            if (task->completed && strcmp(task->complete_date, date) == 0) {
+                append_format(out, out_size, "- %s\n", task->title);
+                ++found;
+            }
+        }
+        if (!found) {
+            append_text(out, out_size, "（无）\n");
+        }
+    }
+    append_format(out, out_size, "专注轮数：%d\n", report.focus_rounds);
+    append_text(out, out_size, "日程：\n");
+    {
+        int found = 0;
+        for (i = 0; i < store->data.schedule_count; ++i) {
+            const Schedule* schedule = &store->data.schedules[i];
+            if (strcmp(schedule->date, date) == 0) {
+                append_format(out, out_size, "- %s\n", schedule->title);
+                ++found;
+            }
+        }
+        if (!found) {
+            append_text(out, out_size, "（无）\n");
+        }
+    }
+    report_get_review(store, date, &review);
+    append_format(out, out_size, "心情：%s\n", review.mood);
+    append_format(out, out_size, "今日一句：%s\n", review.line);
     return true;
 }
 
-/**
- * 功能：
- * 1. 调用 report_build_text 生成日报文本。
- * 2. 用 fopen 打开 output_path 并以二进制写入。
- * 3. 写失败或打不开文件时把原因写入 error。
- * 参数：store 存储对象；date 日期；output_path 导出路径；error/error_size 错误信息
- * 返回值：成功 true，失败 false
- */
 bool report_export(AppStore* store, const char* date, const char* output_path,
-    char* error, int error_size)
-{
-    if (store == NULL || date == NULL || output_path == NULL
-        || error == NULL || error_size <= 0)
-    {
-        snprintf(error, error_size, "参数非法");
+                   char* error, int error_size) {
+    char text[8192];
+    FILE* file;
+    if (store == NULL || output_path == NULL) {
+        report_set_error(error, error_size, "导出参数为空");
         return false;
     }
-
-    char buf[2048];
-    memset(buf, 0, sizeof(buf));
-    if (!report_build_text(store, date, buf, sizeof(buf)))
-    {
-        snprintf(error, error_size, "生成日报文本失败");
+    if (!report_build_text(store, date, text, sizeof(text))) {
+        report_set_error(error, error_size, "日报生成失败");
         return false;
     }
-
-    FILE* fp = fopen(output_path, "wb");
-    if (fp == NULL)
-    {
-        snprintf(error, error_size, "打开文件失败");
+    file = fopen(output_path, "wb");
+    if (file == NULL) {
+        report_set_error(error, error_size, "无法写入日报文件");
         return false;
     }
-    fputs(buf, fp);
-    fclose(fp);
+    if (fwrite(text, 1, strlen(text), file) != strlen(text)) {
+        fclose(file);
+        report_set_error(error, error_size, "日报写入失败");
+        return false;
+    }
+    fclose(file);
     return true;
 }
-

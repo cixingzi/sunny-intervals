@@ -5,6 +5,11 @@
 #include <string.h>
 
 #include "../domain/GameRules.h"
+#include "FocusFlow.h"
+#include "../../utils/Clock.h"
+
+// 账本编号稳定（只追加，不删除）；未结束的专注只在本次运行中保留。
+static FocusState ledger_focus[APP_STORE_MAX_LEDGERS];
 
 /** 把中文失败原因写入 error，最多写 error_size - 1 个字符并保证 '\0' 结尾。 */
 static void ledger_set_error(char* error, int error_size, const char* message) {
@@ -88,7 +93,29 @@ bool ledger_switch(AppStore* store, const char* name, char* error, int error_siz
         ledger_set_error(error, error_size, "账本名为空");
         return false;
     }
-    return store_switch_ledger(store, name, error, error_size);
+    char ledgers[APP_STORE_MAX_LEDGERS][APP_LEDGER_NAME_SIZE];
+    int previous = -1;
+    int next = -1;
+    const int count = store_list_ledgers(store, ledgers, APP_STORE_MAX_LEDGERS);
+    for (int i = 0; i < count; ++i) {
+        if (strcmp(ledgers[i], store_current_ledger(store)) == 0) previous = i;
+        if (strcmp(ledgers[i], name) == 0) next = i;
+    }
+    if (previous < 0 || next < 0) {
+        ledger_set_error(error, error_size, "找不到当前账本或目标账本");
+        return false;
+    }
+    if (previous == next) return true;
+    if (!store_switch_ledger(store, name, error, error_size)) return false;
+
+    focus_pause(clock_now_ms());
+    ledger_focus[previous] = g_focus_state;
+    if (ledger_focus[next].planned_minutes == 0) {
+        g_focus_state = {false, false, -1, 25, 0, 0, 0};
+    } else {
+        g_focus_state = ledger_focus[next];
+    }
+    return true;
 }
 
 /**

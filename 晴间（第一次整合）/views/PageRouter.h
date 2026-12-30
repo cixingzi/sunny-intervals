@@ -11,10 +11,8 @@ enum class PageId {
     TimeDetail = 4,
     Report = 5,
     Notes = 6,
-    Knowledge = 7,
     Settings = 8,
     EventPicker = 9,
-    KnowledgeCatalog = 10,
     Ledger = 11,
     RelatedTodo = 12,
     SevenDay = 13

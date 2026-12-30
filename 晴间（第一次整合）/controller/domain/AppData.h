@@ -20,11 +20,9 @@
 #define APP_MAX_SCHEDULES 128
 #define APP_MAX_TIME_RECORDS 512
 #define APP_MAX_NOTES 64
-#define APP_MAX_TOPICS 64
 #define APP_MAX_REVIEWS 366
 #define APP_MAX_CHECKINS 64      /**< 每个待办/日程最多保存的打卡日期数 */
 #define APP_MAX_NOTE_TAGS 8      /**< 每篇随笔最多标签数 */
-#define APP_MAX_TOPIC_LINKS 16   /**< 每个主题最多连接数 */
 
 #define APP_TITLE_SIZE 128       /**< 标题最大字符数（含结尾 '\0'） */
 #define APP_DATE_SIZE 11         /**< YYYY-MM-DD + '\0' */
@@ -93,16 +91,6 @@ typedef struct {
     char updated_at[APP_DATETIME_SIZE]; /**< 修改时间 */
 } Note;
 
-/** 知识库主题（PRD K01/K02）。 */
-typedef struct {
-    int id;                             /**< 唯一标识 */
-    char title[APP_TITLE_SIZE];         /**< 标题 */
-    char content[APP_CONTENT_SIZE];     /**< 正文 */
-    char category_path[APP_PATH_SIZE];  /**< 目录，如“学习/数据结构”，最多 8 级 */
-    int linked_topic_ids[APP_MAX_TOPIC_LINKS]; /**< 已连接的主题 id */
-    int linked_count;                   /**< 已连接数量 */
-} Topic;
-
 /** 某天的心情与今日一句。 */
 typedef struct {
     char date[APP_DATE_SIZE];           /**< 日期 YYYY-MM-DD */
@@ -148,8 +136,6 @@ typedef struct {
     int time_record_count;                      /**< 时间记录数量 */
     Note notes[APP_MAX_NOTES];                  /**< 随笔 */
     int note_count;                             /**< 随笔数量 */
-    Topic topics[APP_MAX_TOPICS];               /**< 知识库主题 */
-    int topic_count;                            /**< 主题数量 */
     DailyReview reviews[APP_MAX_REVIEWS];       /**< 每日回顾 */
     int review_count;                           /**< 回顾数量 */
 
@@ -157,12 +143,11 @@ typedef struct {
     int next_schedule_id;                       /**< 下一个日程 id */
     int next_time_record_id;                    /**< 下一个时间记录 id */
     int next_note_id;                           /**< 下一个随笔 id */
-    int next_topic_id;                          /**< 下一个主题 id */
 } AppData;
 
 /**
  * 重置整个 AppData。
- * 用 memset 清零所有数组/count，并把 next_task_id 等 5 个 id 都设为 1。
+ * 用 memset 清零所有数组/count，并把 next_task_id 等 4 个 id 都设为 1。
  * 只改内存，不删除 data/ 下的文件；用于空账本初始化或测试。
  * data 为 NULL 时直接返回。
  */
@@ -175,7 +160,6 @@ static inline void appdata_reset(AppData* data) {
     data->next_schedule_id = 1;
     data->next_time_record_id = 1;
     data->next_note_id = 1;
-    data->next_topic_id = 1;
 }
 
 /**
@@ -220,14 +204,6 @@ static inline void time_record_reset(TimeRecord* record) {
  */
 static inline void note_reset(Note* note) {
     memset(note, 0, sizeof(*note));
-}
-
-/**
- * 把一个知识库主题清零（标题、正文、目录、连接数组全部清空）。
- * 新建主题或删除后复用位置时调用。
- */
-static inline void topic_reset(Topic* topic) {
-    memset(topic, 0, sizeof(*topic));
 }
 
 /**

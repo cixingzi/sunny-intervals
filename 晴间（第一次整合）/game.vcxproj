@@ -34,7 +34,6 @@
     <ClCompile Include="controller\flow\TimeFlow.cpp" />
     <ClCompile Include="controller\flow\ReportFlow.cpp" />
     <ClCompile Include="controller\flow\NoteFlow.cpp" />
-    <ClCompile Include="controller\flow\KnowledgeFlow.cpp" />
     <ClCompile Include="controller\flow\LedgerFlow.cpp" />
     <ClCompile Include="utils\AppStore.cpp" />
     <ClCompile Include="views\pages\TodoPage.cpp" />
@@ -42,8 +41,6 @@
     <ClCompile Include="views\pages\TimeDetailPage.cpp" />
     <ClCompile Include="views\pages\EventPickerPage.cpp" />
     <ClCompile Include="views\pages\NotesPage.cpp" />
-    <ClCompile Include="views\pages\KnowledgePage.cpp" />
-    <ClCompile Include="views\pages\KnowledgeCatalogPage.cpp" />
     <ClCompile Include="views\pages\LedgerPage.cpp" />
     <ClCompile Include="views\pages\RelatedTodoPage.cpp" />
     <ClCompile Include="views\pages\SevenDayPage.cpp" />
@@ -79,7 +76,6 @@
     <ClInclude Include="controller\flow\TimeFlow.h" />
     <ClInclude Include="controller\flow\ReportFlow.h" />
     <ClInclude Include="controller\flow\NoteFlow.h" />
-    <ClInclude Include="controller\flow\KnowledgeFlow.h" />
     <ClInclude Include="controller\flow\LedgerFlow.h" />
     <ClInclude Include="utils\AppStore.h" />
     <ClInclude Include="views\pages\TodoPage.h" />
@@ -87,8 +83,6 @@
     <ClInclude Include="views\pages\TimeDetailPage.h" />
     <ClInclude Include="views\pages\EventPickerPage.h" />
     <ClInclude Include="views\pages\NotesPage.h" />
-    <ClInclude Include="views\pages\KnowledgePage.h" />
-    <ClInclude Include="views\pages\KnowledgeCatalogPage.h" />
     <ClInclude Include="views\pages\LedgerPage.h" />
     <ClInclude Include="views\pages\RelatedTodoPage.h" />
     <ClInclude Include="views\pages\SevenDayPage.h" />

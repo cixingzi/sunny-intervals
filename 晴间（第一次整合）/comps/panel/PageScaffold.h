@@ -2,6 +2,16 @@
 
 #include <easyx.h>
 
+#define PAGE_FORM_MAX_FIELDS 8
+
+/** 一个表单字段；value 指向页面自己的 char 缓冲区。 */
+struct FormField {
+    const char* label;
+    char* value;
+    int value_size;
+    bool multiline;
+};
+
 /**
  * 页面公共骨架。
  * 统一背景、标题、面板、UTF-8 文本绘制和输入框调用。
@@ -150,6 +160,16 @@ public:
  * 返回值: 确定 true，取消 false
  */
     static bool inputText(const wchar_t* prompt, const char* initial, char* out, int out_size);
+
+    /**
+     * 功能:
+     *   1. 在窗口中央绘制一个原型风格的多字段表单弹窗。
+     *   2. 支持鼠标选择字段、键盘输入、Esc 取消、Enter 下一项/保存。
+     * 参数: title 标题；subtitle 副标题；hint 底部提示；fields 字段数组；field_count 字段数；save_text 保存按钮文字
+     * 返回值: 保存 true，取消 false
+     */
+    static bool showForm(const char* title, const char* subtitle, const char* hint,
+                         FormField* fields, int field_count, const char* save_text);
 
 /**
  * 功能: 弹出 UTF-8 消息提示。

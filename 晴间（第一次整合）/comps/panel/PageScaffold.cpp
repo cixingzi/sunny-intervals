@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
+#include <wchar.h>
 
 #include "PageScaffold.h"
 #include "../../global/Const.h"
@@ -287,23 +288,235 @@ const char* PageScaffold::themeName(int theme) {
  * 返回值: 确定 true，取消 false
  */
 bool PageScaffold::inputText(const wchar_t* prompt, const char* initial, char* out, int out_size) {
-    wchar_t buffer[512];
-    wchar_t initial_wide[512];
+    char title[512];
+    FormField field;
     if (out == NULL || out_size <= 0) {
         return false;
     }
     out[0] = '\0';
-    if (initial == NULL) {
-        initial = "";
+    if (prompt != NULL) {
+        WideCharToMultiByte(CP_UTF8, 0, prompt, -1, title, sizeof(title), NULL, NULL);
+    } else {
+        title[0] = '\0';
     }
-    toWide(initial, initial_wide, 512);
-    wcscpy_s(buffer, 512, initial_wide);
-    if (!InputBox(buffer, 512, prompt, L"晴间", buffer, 0, 0, true)) {
+    snprintf(out, (size_t)out_size, "%s", initial != NULL ? initial : "");
+    field.label = "内容";
+    field.value = out;
+    field.value_size = out_size;
+    field.multiline = false;
+    if (!showForm(title, "", "点击保存 · 点击取消", &field, 1, "保存")) {
         return false;
     }
-    if (WideCharToMultiByte(CP_UTF8, 0, buffer, -1, out, out_size, NULL, NULL) <= 0) {
-        out[0] = '\0';
+    return true;
+}
+
+static void formValueToUtf8(const wchar_t* value, char* out, int out_size) {
+    if (out == NULL || out_size <= 0) {
+        return;
+    }
+    out[0] = '\0';
+    WideCharToMultiByte(CP_UTF8, 0, value, -1, out, out_size, NULL, NULL);
+}
+
+bool PageScaffold::showForm(const char* title, const char* subtitle, const char* hint,
+                            FormField* fields, int field_count, const char* save_text) {
+    wchar_t values[PAGE_FORM_MAX_FIELDS][1024];
+    int i;
+    int active = 0;
+    int cardW = 560;
+    int headerH = 66;
+    int footerH = 62;
+    int cardH = headerH + footerH + 10;
+    int cardX;
+    int cardY;
+    int fieldY;
+    int fieldX;
+    int fieldW;
+    int buttonY;
+    int saveX;
+    int cancelX;
+    bool done = false;
+    bool saved = false;
+    ExMessage msg;
+    MSG wmsg;
+    HWND hEdit = NULL;
+    HFONT hFont = NULL;
+
+    if (fields == NULL || field_count <= 0 || field_count > PAGE_FORM_MAX_FIELDS) {
         return false;
+    }
+    for (i = 0; i < field_count; ++i) {
+        toWide(fields[i].value, values[i], 1024);
+        cardH += 18 + (fields[i].multiline ? 84 : 34) + 12;
+    }
+    cardH += 8;
+    cardX = (Const::WINDOW_WIDTH - cardW) / 2;
+    cardY = (Const::WINDOW_HEIGHT - cardH) / 2;
+    if (cardY < 12) {
+        cardY = 12;
+    }
+    fieldX = cardX + 24;
+    fieldW = cardW - 48;
+    fieldY = cardY + headerH + 4;
+    buttonY = cardY + cardH - 46;
+    saveX = cardX + cardW - 116;
+    cancelX = saveX - 104;
+
+    auto fieldTop = [&](int index) {
+        int y = fieldY;
+        int k;
+        for (k = 0; k < index; ++k) {
+            y += 18 + (fields[k].multiline ? 84 : 34) + 12;
+        }
+        return y;
+    };
+    auto readEdit = [&]() {
+        if (hEdit != NULL) {
+            GetWindowTextW(hEdit, values[active], 1024);
+        }
+    };
+    auto createEdit = [&]() {
+        int y = fieldTop(active);
+        int fieldH = fields[active].multiline ? 84 : 34;
+        DWORD style = WS_CHILD | WS_VISIBLE | WS_TABSTOP |
+                      (fields[active].multiline ? (ES_MULTILINE | ES_WANTRETURN) : ES_AUTOHSCROLL);
+        if (hEdit != NULL) {
+            DestroyWindow(hEdit);
+            hEdit = NULL;
+        }
+        hEdit = CreateWindowExW(0, L"EDIT", values[active], style,
+                                fieldX + 4, y + 22, fieldW - 8, fieldH - 4,
+                                GetHWnd(), NULL, GetModuleHandleW(NULL), NULL);
+        if (hEdit != NULL) {
+            SendMessageW(hEdit, WM_SETFONT, (WPARAM)hFont, TRUE);
+            SetWindowTextW(hEdit, values[active]);
+            SetFocus(hEdit);
+        }
+    };
+
+    auto drawForm = [&]() {
+        int y = fieldY;
+        char utf8[2048];
+        setfillcolor(theme.background);
+        solidrectangle(0, 0, Const::WINDOW_WIDTH, Const::WINDOW_HEIGHT);
+        setfillcolor(theme.panel);
+        solidroundrect(cardX, cardY, cardX + cardW, cardY + cardH, 10, 10);
+        setlinecolor(theme.line);
+        setlinestyle(PS_SOLID, 1);
+        roundrect(cardX, cardY, cardX + cardW, cardY + cardH, 10, 10);
+        setfillcolor(theme.accent);
+        solidrectangle(cardX + 20, cardY + 22, cardX + 23, cardY + 40);
+        PageScaffold::drawTextColor(title != NULL ? title : "", cardX + 31, cardY + 18, 17, theme.header);
+        if (subtitle != NULL && subtitle[0] != '\0') {
+            PageScaffold::drawTextColor(subtitle, cardX + 31, cardY + 42, 12, theme.hint);
+        }
+        PageScaffold::drawButton(cardX + cardW - 42, cardY + 14, 24, 24, "×", false);
+        for (i = 0; i < field_count; ++i) {
+            int fieldH = fields[i].multiline ? 84 : 34;
+            wchar_t* text = values[i];
+            PageScaffold::drawTextColor(fields[i].label != NULL ? fields[i].label : "", fieldX, y, 12, theme.hint);
+            setfillcolor(RGB(255, 255, 255));
+            solidroundrect(fieldX, y + 20, fieldX + fieldW, y + 20 + fieldH, 6, 6);
+            setlinecolor(i == active ? theme.accent : theme.line);
+            roundrect(fieldX, y + 20, fieldX + fieldW, y + 20 + fieldH, 6, 6);
+            if (i != active) {
+                formValueToUtf8(text, utf8, sizeof(utf8));
+                if (fields[i].multiline) {
+                    char* line = utf8;
+                    int lineY = y + 26;
+                    while (line != NULL) {
+                        char* next = strchr(line, '\n');
+                        if (next != NULL) {
+                            *next = '\0';
+                        }
+                        PageScaffold::drawTextColor(line, fieldX + 10, lineY, 14, RGB(34, 54, 58));
+                        lineY += 20;
+                        line = next != NULL ? next + 1 : NULL;
+                    }
+                } else {
+                    PageScaffold::drawTextColor(utf8, fieldX + 10, y + 26, 14, RGB(34, 54, 58));
+                }
+            }
+            y += 18 + fieldH + 12;
+        }
+        PageScaffold::drawTextColor(hint != NULL ? hint : "", cardX + 24, buttonY + 10, 11, theme.hint);
+        PageScaffold::drawButton(cancelX, buttonY, 96, 32, "取消", false);
+        PageScaffold::drawButton(saveX, buttonY, 96, 32, save_text != NULL ? save_text : "保存", true);
+        FlushBatchDraw();
+    };
+
+    drawForm();
+    hFont = CreateFontW(18, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+                         DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+                         DEFAULT_QUALITY, DEFAULT_PITCH, L"Microsoft YaHei");
+    createEdit();
+    while (!done) {
+        bool changed = false;
+        while (PeekMessageW(&wmsg, NULL, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&wmsg);
+            DispatchMessageW(&wmsg);
+        }
+        while (peekmessage(&msg, EX_MOUSE)) {
+            if (msg.message != WM_LBUTTONDOWN) {
+                continue;
+            }
+            if (msg.x >= saveX && msg.x <= saveX + 96 && msg.y >= buttonY && msg.y <= buttonY + 32) {
+                readEdit();
+                saved = true;
+                done = true;
+                break;
+            }
+            if ((msg.x >= cancelX && msg.x <= cancelX + 96 &&
+                 msg.y >= buttonY && msg.y <= buttonY + 32) ||
+                (msg.x >= cardX + cardW - 42 && msg.x <= cardX + cardW - 18 &&
+                 msg.y >= cardY + 14 && msg.y <= cardY + 38)) {
+                done = true;
+                break;
+            }
+            {
+                int y = fieldY;
+                for (i = 0; i < field_count; ++i) {
+                    int fieldH = fields[i].multiline ? 84 : 34;
+                    if (msg.x >= fieldX && msg.x <= fieldX + fieldW &&
+                        msg.y >= y + 20 && msg.y <= y + 20 + fieldH) {
+                        if (i != active) {
+                            readEdit();
+                            active = i;
+                            createEdit();
+                            changed = true;
+                        }
+                        break;
+                    }
+                    y += 18 + fieldH + 12;
+                }
+            }
+        }
+        while (PeekMessageW(&wmsg, NULL, 0, 0, PM_REMOVE)) {
+            TranslateMessage(&wmsg);
+            DispatchMessageW(&wmsg);
+        }
+        if (done) {
+            break;
+        }
+        if (changed) {
+            drawForm();
+        }
+        Sleep(10);
+    }
+    if (hEdit != NULL) {
+        readEdit();
+        DestroyWindow(hEdit);
+        hEdit = NULL;
+    }
+    if (hFont != NULL) {
+        DeleteObject(hFont);
+        hFont = NULL;
+    }
+    if (!saved) {
+        return false;
+    }
+    for (i = 0; i < field_count; ++i) {
+        WideCharToMultiByte(CP_UTF8, 0, values[i], -1, fields[i].value, fields[i].value_size, NULL, NULL);
     }
     return true;
 }

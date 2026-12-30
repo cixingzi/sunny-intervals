@@ -15,10 +15,10 @@
 namespace {
     const PageId BOTTOM_PAGES[] = {
         PageId::Notes, PageId::Focus, PageId::Calendar,
-        PageId::Knowledge, PageId::Todo, PageId::Report
+        PageId::Todo, PageId::Report
     };
-    const char* BOTTOM_LABELS[] = {"随笔", "专注", "日历", "知识库", "待办", "日报"};
-    const int BOTTOM_COUNT = 6;
+    const char* BOTTOM_LABELS[] = {"随笔", "专注", "日历", "待办", "日报"};
+    const int BOTTOM_COUNT = 5;
     const int TOP_BRAND_X = 28;
     const int SCENE_LEFT = 860;
     const int SCENE_WIDTH = 52;
@@ -67,7 +67,7 @@ AppPage::AppPage(PageId page) : currentPage(page) {
  * 功能:
  *   1. 如果 settings.background_path 非空，加载图片并画到窗口背景。
  *   2. 绘制顶栏：品牌、时间或专注倒计时、四个场景按钮、静赏、设置、帮助。
- *   3. 绘制底栏：随笔/专注/日历/知识库/待办/日报六个入口和音乐盒。
+ *   3. 绘制底栏：随笔/专注/日历/待办/日报五个入口和音乐盒。
  * 参数: 无
  * 返回值: void
  */
@@ -136,9 +136,7 @@ void AppPage::drawNavBar() {
     roundrect(16, 640, 1264, 706, 8, 8);
     for (i = 0; i < BOTTOM_COUNT; ++i) {
         PageId activePage = currentPage;
-        if (activePage == PageId::KnowledgeCatalog) {
-            activePage = PageId::Knowledge;
-        } else if (activePage == PageId::SevenDay) {
+        if (activePage == PageId::SevenDay) {
             activePage = PageId::Report;
         }
         bool selected = BOTTOM_PAGES[i] == activePage;
@@ -209,7 +207,7 @@ bool AppPage::handleNavClick(int x, int y) {
         return true;
     }
 
-    /* 底栏：六个主页面 */
+    /* 底栏：五个主页面 */
     for (i = 0; i < BOTTOM_COUNT; ++i) {
         int left = 28 + i * 94;
         if (inRect(x, y, left, 652, 84, 40)) {
@@ -221,7 +219,7 @@ bool AppPage::handleNavClick(int x, int y) {
     }
     if (inRect(x, y, 1010, 650, 224, 44)) {
         if (ledger_get_music_path(&appStore)[0] == '\0') {
-            PageScaffold::showMessage("还没有设置音乐文件，请到“设置”中选择 WAV。");
+            PageScaffold::showMessage("还没有设置音乐文件，请到“设置”中选择 WAV 或 MP3。");
             return true;
         }
         error[0] = '\0';

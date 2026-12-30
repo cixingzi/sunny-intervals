@@ -19,9 +19,6 @@ typedef struct {
 
 extern TimeDraft g_timeDraft;
 
-/** 知识库目录页选择的目录前缀；空串表示全部分类。 */
-extern char g_knowledge_prefix[APP_PATH_SIZE];
-
 /**
  * 功能:
  *   1. 把 g_timeDraft 全部清零。

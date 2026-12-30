@@ -1,9 +1,8 @@
-// 跨页面补录草稿和知识目录前缀。
+// 跨页面补录草稿。
 #include "AppDraft.h"
 #include <string.h>
 
 TimeDraft g_timeDraft;
-char g_knowledge_prefix[APP_PATH_SIZE];
 
 /**
  * 功能:

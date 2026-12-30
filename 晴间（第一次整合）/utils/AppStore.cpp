@@ -2,6 +2,7 @@
 #include "AppStore.h"
 
 #include <direct.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -103,11 +104,15 @@ static bool write_ledger_file(const char* path, const AppData* data,
 }
 
 static bool read_ledger_file(const char* path, AppData* out,
-                             char* error, int error_size) {
+                             char* error, int error_size, bool allow_missing = false) {
     StoreHeader header;
     FILE* file = fopen(path, "rb");
     if (file == NULL) {
-        store_set_error(error, error_size, "账本文件不存在");
+        if (allow_missing && errno == ENOENT) {
+            appdata_reset(out);
+            return true;
+        }
+        store_set_error(error, error_size, "无法打开账本文件");
         return false;
     }
     if (fread(&header, sizeof(header), 1, file) != 1 ||
@@ -147,11 +152,15 @@ static bool write_settings_file(const AppStore* store, char* error, int error_si
     return true;
 }
 
-static bool read_settings_file(AppStore* store, char* error, int error_size) {
+static bool read_settings_file(AppSettings* settings, char* error, int error_size) {
     StoreHeader header;
     FILE* file = fopen(APP_STORE_DIR "/settings.dat", "rb");
     if (file == NULL) {
-        appsettings_reset(&store->settings);
+        if (errno != ENOENT) {
+            store_set_error(error, error_size, "无法读取设置文件");
+            return false;
+        }
+        appsettings_reset(settings);
         return true;
     }
     if (fread(&header, sizeof(header), 1, file) != 1 ||
@@ -161,7 +170,7 @@ static bool read_settings_file(AppStore* store, char* error, int error_size) {
         store_set_error(error, error_size, "设置文件损坏或版本不匹配");
         return false;
     }
-    if (fread(&store->settings, sizeof(store->settings), 1, file) != 1) {
+    if (fread(settings, sizeof(*settings), 1, file) != 1) {
         fclose(file);
         store_set_error(error, error_size, "设置读取不完整");
         return false;
@@ -241,7 +250,7 @@ static int find_ledger_index(const char* name) {
 /**
  * 功能:
  *   1. 调用 appdata_reset(&store->data)：把 AppData 全部清零，并把
- *      next_task_id、next_schedule_id、next_time_record_id、next_note_id、next_topic_id 都设为 1。
+ *      next_task_id、next_schedule_id、next_time_record_id、next_note_id 都设为 1。
  *   2. 调用 appsettings_reset(&store->settings)：theme = THEME_CLEAR_SKY（0，晴空），
  *      background_path = ""，music_path = ""，music_enabled = false。
  *   3. 把 store->current_ledger 写成字符串 "访客"（即写入字符 '访'、'客'、'\0'）。
@@ -292,31 +301,22 @@ bool store_load(AppStore* store, char* error, int error_size) {
     }
     ensure_dirs();
     read_current_ledger(current, sizeof(current));
-    snprintf(store->current_ledger, sizeof(store->current_ledger), "%s", current);
-    index = find_ledger_index(store->current_ledger);
+    index = find_ledger_index(current);
     if (index < 0) {
         store_set_error(error, error_size, "当前账本不存在");
         return false;
     }
     ledger_path(index, path, sizeof(path));
-    if (index == 0) {
-        FILE* probe = fopen(path, "rb");
-        if (probe == NULL) {
-            appdata_reset(&store->data);
-            if (!read_settings_file(store, error, error_size)) {
-                return false;
-            }
-            return true;
-        }
-        fclose(probe);
+    if (!read_ledger_file(path, &temporary, error, error_size, index == 0)) {
+        return false;
     }
-    if (!read_ledger_file(path, &temporary, error, error_size)) {
+    AppSettings settings;
+    if (!read_settings_file(&settings, error, error_size)) {
         return false;
     }
     store->data = temporary;
-    if (!read_settings_file(store, error, error_size)) {
-        return false;
-    }
+    store->settings = settings;
+    snprintf(store->current_ledger, sizeof(store->current_ledger), "%s", current);
     return true;
 }
 
