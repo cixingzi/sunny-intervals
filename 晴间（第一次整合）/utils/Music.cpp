@@ -1,14 +1,36 @@
 // 背景音乐播放（C 风格）；函数说明见 Music.h。
 #include "Music.h"
+#include <mmsystem.h>
+#include <cstring>
+#pragma comment(lib, "winmm.lib")
 
-/**
- * 功能:
- *   1. 检查 store 是否为空。
- *   2. music_enabled 为 true 且 music_path 非空时，把路径转成宽字符并 PlaySoundW 循环播放。
- *   3. 其他情况调用 PlaySoundW(NULL, NULL, 0) 停止播放。
- * 参数: store 存储对象
- * 返回值: void
- */
-void music_sync(const AppStore* store) {
+void music_sync(const AppStore* store)
+{
+    if (store == nullptr)
+    {
+        PlaySoundW(NULL, NULL, 0);
+        return;
+    }
+
+    if (store->music_enabled &&
+        store->music_path != nullptr &&
+        store->music_path[0] != '\0')
+    {
+        int wlen = MultiByteToWideChar(CP_UTF8, 0,
+            store->music_path, -1, NULL, 0);
+        if (wlen > 0)
+        {
+            wchar_t* wpath = new wchar_t[wlen];
+            MultiByteToWideChar(CP_UTF8, 0, store->music_path, -1, wpath, wlen);
+            // 循环 + 异步，避免卡死
+            PlaySoundW(wpath, NULL, SND_FILENAME | SND_LOOP | SND_ASYNC);
+            delete[] wpath;
+        }
+    }
+    else
+    {
+        PlaySoundW(NULL, NULL, 0);
+    }
+
     (void)store;
 }
